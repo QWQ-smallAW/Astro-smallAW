@@ -74,13 +74,33 @@ ssh root@47.93.197.204 'rm -rf /srv/term.log/* && tar -xzf /root/term-log.tar.gz
 
 只改 `content/` 时不必 `npm ci`，直接 `npm run build`。
 
-## 6. 以后接域名 + HTTPS
+## 6. 域名与 ICP 备案（重要）
 
-1. 域名备案通过 → A 记录指向 47.93.197.204。
-2. `deploy/nginx-term-log.conf`：`listen 8080` → `listen 80`，`server_name _` → 正式域名。
-3. `dnf install -y certbot python3-certbot-nginx && certbot --nginx -d 你的域名`（自动改 443 + 跳转）。
-4. 构建时把 `SITE` 换成 `https://你的域名`。
-5. 控制台防火墙再放行 80 / 443，可关掉 8080。
+**大陆服务器的域名必须先 ICP 备案，否则阿里云在网络层直接拦截**：请求能到 Nginx（access.log 里有记录），但返回给访客的是阿里云的 `403 Non-compliance ICP Filing` 页面（iframe 指向 `aliyun.com/beian/beian-block`）。**80 端口和非标端口 8080 一样拦**（实测），所以"换个端口绕过"不成立。
+
+**本机域名 `smallaw.us.ci` 无法备案**：备案要求域名后缀已获工信部批复（中国互联网域名体系 → 域名后缀列表），`.ci`（科特迪瓦）不在批复列表内，阿里云备案系统会直接拒绝。这条路走不通，别浪费时间。
+
+两条可行路线：
+
+### A. 换成可备案域名 + 备案（国内访问最快，合规）
+1. 注册 `.com` / `.cn` / `.top` / `.xyz` 等已批复后缀，注册商选已批复机构（阿里云/腾讯云）。
+2. 阿里云 ICP 代备案系统提交（个人备案约 7–20 天，需实名、幕布拍照、网站备案信息）。
+3. 备案通过后：A 记录 `@` → `47.93.197.204`（要代理就用橙云，但要先有 443 证书，否则 521）。
+4. 证书：`dnf install -y certbot python3-certbot-nginx && certbot --nginx -d 你的域名 -d www.你的域名`。
+5. `deploy/nginx-term-log.conf` 里 80 已就绪，certbot 会自动补 443 + 跳转；构建时 `SITE=https://你的域名`。
+6. 控制台防火墙放行 443（80 已放行）。
+
+### B. 站点搬到境外/边缘，域名立刻可用（免备案，推荐先用这条）
+项目本来就支持 Cloudflare Pages 零配置部署（`npm run build` → `dist`，`public/_headers` 自动生效）：
+1. Cloudflare Pages 新建项目，连 GitHub 仓库或直接上传 `dist`。
+2. Pages → 自定义域 → 绑定 `smallaw.us.ci`（同一个 Cloudflare 账号下自动加 CNAME）。
+3. 构建时 `SITE=https://smallaw.us.ci` 重新构建，RSS/sitemap 才是正式域名。
+4. 阿里云那台继续当备用（`http://47.93.197.204:8080` 可直连），或直接退订省钱。
+
+### 当前 Nginx 状态（2026-11-15 已生效）
+- 同时监听 **80** 和 **8080**，`server_name smallaw.us.ci www.smallaw.us.ci _`
+- `/etc/nginx/conf.d/default.conf` 已改名为 `.disabled`（否则 nginx.org 默认站点会抢 80 的默认响应）
+- IP 直连两种都可用：`http://47.93.197.204/`、`http://47.93.197.204:8080/`
 
 ## 7. 踩坑记录（都已在脚本里修掉）
 
