@@ -4,6 +4,7 @@ import SidebarToc from '../components/SidebarToc.astro';
 import Comments from '../components/Comments.astro';
 import type { CollectionEntry } from 'astro:content';
 import { formatDate, readingTime, withBase, tagSlug } from '../utils';
+import { SITE } from '../site.config';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -28,7 +29,7 @@ const isStale = Date.now() - lastMod.getTime() > STALE_MS;
   <article>
     <header class="article-header">
       <p class="prompt-line">
-        <span class="user">用户@blog</span><span class="punct">:~$</span>
+        <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
         <span class="cmd">cat posts/{post.id}.md</span>
       </p>
       <h1>{title}</h1>

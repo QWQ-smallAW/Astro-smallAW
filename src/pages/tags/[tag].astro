@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostItem from '../../components/PostItem.astro';
 import { sortPosts, collectTags, tagSlug } from '../../utils';
+import { SITE } from '../../site.config';
 
 export async function getStaticPaths() {
   const posts = sortPosts(await getCollection('blog'));
@@ -22,7 +23,7 @@ const { tag, posts } = Astro.props;
 <BaseLayout title={`#${tag}`} description={`标签「${tag}」下的所有文章`}>
   <section class="hero" style="padding-bottom: 0;">
     <p class="prompt-line">
-      <span class="user">用户@blog</span><span class="punct">:~$</span>
+      <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
       <span class="cmd">grep -r "#{tag}" ./posts</span>
     </p>
     <h1><span class="ok">#</span>{tag}<span class="cursor" aria-hidden="true"></span></h1>

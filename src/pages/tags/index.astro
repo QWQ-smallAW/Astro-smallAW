@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { collectTags, tagSlug, withBase } from '../../utils';
+import { SITE } from '../../site.config';
 
 const posts = await getCollection('blog');
 const tags = [...collectTags(posts).entries()];
@@ -10,7 +11,7 @@ const tags = [...collectTags(posts).entries()];
 <BaseLayout title="标签" description="按标签浏览文章">
   <section class="hero" style="padding-bottom: 0;">
     <p class="prompt-line">
-      <span class="user">用户@blog</span><span class="punct">:~$</span>
+      <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
       <span class="cmd">ls ./tags --group</span>
     </p>
     <h1>标签<span class="cursor" aria-hidden="true"></span></h1>

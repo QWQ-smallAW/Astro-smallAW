@@ -65,7 +65,7 @@ export const TWIKOO_ENVID = '';        // 评论后端地址，留空 = 不显�
 
 ### 2.2 修改站内文字提示
 
-页面上的终端风提示语（`用户@blog:~$ whoami` 等）分布在这些文件里，搜关键词即可改：
+页面上的终端风提示语（`smallAW@blog:~$ whoami` 等，用户名取自 `src/site.config.ts` 的 `SITE.author`）分布在这些文件里，搜关键词即可改：
 
 - 首页问候语：`src/pages/index.astro`
 - 各页面标题提示符：`tags/`、`archive.astro`、`about.astro`、`404.astro`、`PostLayout.astro`
