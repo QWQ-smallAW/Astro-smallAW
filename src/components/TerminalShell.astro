@@ -1,9 +1,10 @@
 ---
-// 迷你终端彩蛋：按反引号 ` 或点击 logo 的 $ 提示符唤起（quake 式下拉）
-// 命令：help / neofetch / whoami / ls / waifu / particles / date / echo / clear / exit / sudo
-import { getCollection } from 'astro:content';
+// 迷你终端彩蛋：按反引号键或点击 logo 的 $ 提示符唤起（quake 式下拉）
+// 命令：help / neofetch / whoami / ls / cat / grep / tree / history / waifu / particles / date / echo / clear / exit / sudo
+// 交互：Tab 补全（命令 / 文章 slug / 标签）、↑↓ 翻命令历史（localStorage 持久化，刷新不丢）
+import { getCollection } from "astro:content";
 // 构建期统计已发布文章数（排除 draft），经 data 属性传给脚本
-const postCount = (await getCollection('blog', ({ data }) => !data.draft)).length;
+const postCount = (await getCollection("blog", ({ data }) => !data.draft)).length;
 ---
 
 <div class="tshell" id="tshell" data-post-count={postCount} aria-hidden="true">
@@ -20,36 +21,103 @@ const postCount = (await getCollection('blog', ({ data }) => !data.draft)).lengt
 </div>
 
 <script>
-  const shell = () => document.getElementById('tshell');
-  const out = () => document.getElementById('tshell-out');
-  const input = () => document.getElementById('tshell-in') as HTMLInputElement | null;
+  const shell = () => document.getElementById("tshell");
+  const out = () => document.getElementById("tshell-out");
+  const input = () => document.getElementById("tshell-in") as HTMLInputElement | null;
 
-  const history: string[] = [];
+  const BASE = import.meta.env.BASE_URL;
+  const HIST_KEY = "tshell-history";
+  const HIST_MAX = 200;
+  const COMMANDS = ["help", "neofetch", "whoami", "ls", "cat", "grep", "tree", "history", "waifu", "particles", "date", "echo", "clear", "exit", "sudo"];
+
+  type Post = { slug: string; title: string; date: string; tags: string[] };
+
+  let hist: string[] = [];
   let histIdx = -1;
+  let histLoaded = false;
+  let postsPromise: Promise<Post[]> | null = null;
+  let pf: any = null;
+  let pfPromise: Promise<any> | null = null;
 
-  const esc = (s: string) =>
-    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const escAttr = (s: string) => esc(s).replace(/"/g, "&quot;");
+  const stripTags = (s: string) => s.replace(/<[^>]*>/g, "");
+  const postHref = (slug: string) => BASE + "posts/" + encodeURIComponent(slug) + "/";
 
   // 属性上下文转义 + https 白名单：第三方 API 返回的 URL 不可信，防属性逃逸注入
   const safeUrl = (u: unknown): string | null => {
-    if (typeof u !== 'string' || !u.startsWith('https://')) return null;
-    return u.replace(/&/g, '&amp;').replace(/"/g, '%22').replace(/</g, '%3C').replace(/>/g, '%3E');
+    if (typeof u !== "string" || !u.startsWith("https://")) return null;
+    return u.replace(/&/g, "&amp;").replace(/"/g, "%22").replace(/</g, "%3C").replace(/>/g, "%3E");
   };
 
   function print(html: string) {
     const el = out();
     if (!el) return;
-    el.insertAdjacentHTML('beforeend', `<div class="tshell-row">${html}</div>`);
+    el.insertAdjacentHTML("beforeend", `<div class="tshell-row">${html}</div>`);
     el.scrollTop = el.scrollHeight;
+  }
+
+  // ---------- 命令历史：localStorage 持久化，刷新后还在 ----------
+  function loadHist() {
+    if (histLoaded) return;
+    histLoaded = true;
+    try {
+      const raw = localStorage.getItem(HIST_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) hist = arr.filter((x) => typeof x === "string").slice(-HIST_MAX);
+    } catch {
+      hist = [];
+    }
+    histIdx = hist.length;
+  }
+
+  function saveHist() {
+    try {
+      localStorage.setItem(HIST_KEY, JSON.stringify(hist.slice(-HIST_MAX)));
+    } catch {
+      /* 隐私模式写不进去就算了 */
+    }
+  }
+
+  function remember(cmd: string) {
+    loadHist();
+    if (hist[hist.length - 1] !== cmd) hist.push(cmd);
+    if (hist.length > HIST_MAX) hist = hist.slice(-HIST_MAX);
+    histIdx = hist.length;
+    saveHist();
+  }
+
+  // ---------- 数据源：构建期文章索引 + Pagefind ----------
+  function getPosts(): Promise<Post[]> {
+    if (!postsPromise) {
+      postsPromise = fetch(BASE + "posts.json")
+        .then((r) => (r.ok ? r.json() : []))
+        .then((list) => (Array.isArray(list) ? (list as Post[]) : []))
+        .catch(() => []);
+    }
+    return postsPromise;
+  }
+
+  function getPagefind(): Promise<any> {
+    if (pf) return Promise.resolve(pf);
+    if (!pfPromise) {
+      pfPromise = import(/* @vite-ignore */ BASE + "pagefind/pagefind.js")
+        .then((m: any) => {
+          pf = m;
+          return m;
+        })
+        .catch(() => null);
+    }
+    return pfPromise;
   }
 
   function open() {
     const el = shell();
-    if (!el || el.classList.contains('open')) return;
-    el.classList.add('open');
-    el.setAttribute('aria-hidden', 'false');
+    if (!el || el.classList.contains("open")) return;
+    el.classList.add("open");
+    el.setAttribute("aria-hidden", "false");
     if (!out()?.children.length) {
-      print(`<span class="dim">term.log shell — 输入 <b>help</b> 查看可用命令 (´∀｀)</span>`);
+      print(`<span class="dim">term.log shell — 输入 <b>help</b> 查看可用命令，Tab 补全、↑↓ 翻历史 (´∀｀)</span>`);
     }
     input()?.focus();
   }
@@ -57,18 +125,17 @@ const postCount = (await getCollection('blog', ({ data }) => !data.draft)).lengt
   function close() {
     const el = shell();
     if (!el) return;
-    el.classList.remove('open');
-    el.setAttribute('aria-hidden', 'true');
+    el.classList.remove("open");
+    el.setAttribute("aria-hidden", "true");
   }
 
   function neofetch() {
-    // 文章数来自构建期统计（data-post-count），实时查询避免 View Transitions 缓存尸体
-    const n = shell()?.dataset.postCount ?? '?';
+    const n = shell()?.dataset.postCount ?? "?";
     print(`<pre>      smallaw@term.log
       ─────────────────
       OS        term.log (Astro 7.4.1)
       Host      Cloudflare Pages
-      Shell     bashish 0.1 (view-transitions)
+      Shell     bashish 0.2 (history + completion)
       Theme     terminal [dark/light]
       Articles  ${n} posts, ∞ WAIFUs
       CPU       smallAW 的大脑 @ 3.5GHz (单核)
@@ -78,104 +145,256 @@ const postCount = (await getCollection('blog', ({ data }) => !data.draft)).lengt
   async function waifu() {
     print(`<span class="dim">fetching… (๑•̀ㅂ•́)و</span>`);
     try {
-      const r = await fetch('https://api.waifu.pics/sfw/waifu');
+      const r = await fetch("https://api.waifu.pics/sfw/waifu");
       const j = await r.json();
       const url = safeUrl(j?.url);
       if (url) print(`<img class="tshell-img" src="${url}" alt="waifu" loading="lazy">`);
-      else throw new Error('bad url');
+      else throw new Error("bad url");
     } catch {
       try {
-        const r2 = await fetch('https://nekos.best/api/v2/waifu');
+        const r2 = await fetch("https://nekos.best/api/v2/waifu");
         const j2 = await r2.json();
         const url2 = safeUrl(j2?.results?.[0]?.url);
         if (url2) print(`<img class="tshell-img" src="${url2}" alt="waifu" loading="lazy">`);
-        else throw new Error('bad url');
+        else throw new Error("bad url");
       } catch {
         print(`<span class="err">网络不好，看板娘失联了 (＞﹏＜)</span>`);
       }
     }
   }
 
-  function run(raw: string) {
+  // 抓命中文章页面，取出真正包含关键词的正文行（失败时回退 Pagefind 摘要）
+  async function extractLines(url: string, q: string): Promise<string[]> {
+    if (!url) return [];
+    try {
+      const res = await fetch(url, { headers: { accept: "text/html" } });
+      if (!res.ok) return [];
+      const html = await res.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const nodes = doc.querySelectorAll(".prose p, .prose li, .prose h2, .prose h3, .prose td, .prose blockquote");
+      const needle = q.toLowerCase();
+      const found: string[] = [];
+      for (let i = 0; i < nodes.length && found.length < 2; i++) {
+        const text = (nodes[i].textContent ?? "").replace(/\s+/g, " ").trim();
+        if (!text || !text.toLowerCase().includes(needle)) continue;
+        found.push(text.length > 100 ? text.slice(0, 100) + "…" : text);
+      }
+      return found;
+    } catch {
+      return [];
+    }
+  }
+
+  // ---------- tree：把文章画成目录树 ----------
+  function renderTree(posts: Post[], mode: "year" | "tag"): string {
+    const groups = new Map<string, Post[]>();
+    posts.forEach((p) => {
+      const keys = mode === "year" ? [p.date.slice(0, 4)] : p.tags.length ? p.tags : ["未分类"];
+      keys.forEach((k) => {
+        const arr = groups.get(k) ?? [];
+        arr.push(p);
+        groups.set(k, arr);
+      });
+    });
+    const keys = Array.from(groups.keys()).sort((a, b) =>
+      mode === "year" ? b.localeCompare(a) : a.localeCompare(b, "zh-Hans-CN")
+    );
+    const lines: string[] = [];
+    lines.push(`<span class="dim">${mode === "year" ? "~/posts — 按年份" : "~/tags — 按标签"}</span>`);
+    keys.forEach((k, i) => {
+      const lastGroup = i === keys.length - 1;
+      const items = (groups.get(k) ?? []).slice().sort((a, b) => b.date.localeCompare(a.date));
+      const label = (mode === "tag" ? "#" : "") + esc(k);
+      lines.push(`${lastGroup ? "└──" : "├──"} ${label} <span class="dim">(${items.length})</span>`);
+      items.forEach((p, j) => {
+        const lastItem = j === items.length - 1;
+        const indent = lastGroup ? "    " : "│   ";
+        const date = `<span class="dim">${p.date.slice(5)}</span> `;
+        const link = `<a href="${escAttr(postHref(p.slug))}">${esc(p.title)}</a>`;
+        lines.push(`${indent}${lastItem ? "└── " : "├── "}${mode === "year" ? date : ""}${link}`);
+      });
+    });
+    return lines.join("\n");
+  }
+
+  function renderFlat(posts: Post[], label: string): string {
+    const sorted = posts.slice().sort((a, b) => b.date.localeCompare(a.date));
+    const lines = [`<span class="dim">${esc(label)}</span>`];
+    sorted.forEach((p, i) => {
+      const last = i === sorted.length - 1;
+      lines.push(`${last ? "└──" : "├──"} <span class="dim">${p.date}</span> <a href="${escAttr(postHref(p.slug))}">${esc(p.title)}</a>`);
+    });
+    return lines.join("\n");
+  }
+
+  async function run(raw: string) {
     const cmd = raw.trim();
     if (!cmd) return;
     print(`<span class="user">smallaw</span>@term.log:~$ <span class="cmd">${esc(cmd)}</span>`);
-    history.push(cmd);
-    histIdx = history.length;
+    remember(cmd);
 
     const [name, ...args] = cmd.split(/\s+/);
     switch (name) {
-      case 'help':
-        print(
-          `<span class="dim">help      这份说明书
-neofetch  系统信息（博客版）
-whoami    我是谁
-ls        列一下目录
-waifu     随机二次元图 (๑•̀ㅂ•́)و
-particles 樱花/雪粒子开关：particles on|off
-date      现在几点了
-echo      复读机
-clear     清屏
-exit      关掉这个终端
-sudo      试试就知道</span>`
-        );
+      case "help":
+        print(`<span class="dim">help         这份说明书
+neofetch     系统信息（博客版）
+whoami       我是谁
+ls           列一下目录
+cat &lt;slug&gt;   看一篇文章（Tab 补全 slug）
+grep &lt;词&gt;    搜正文，复用 Pagefind 索引
+tree         文章树：tree（按年份）/ tree tags（按标签）
+history      命令历史（history -c 清空）
+waifu        随机二次元图 (๑•̀ㅂ•́)و
+particles    樱花/雪粒子开关：particles on|off
+date         现在几点了
+echo         复读机
+clear        清屏
+exit         关掉这个终端
+sudo         试试就知道
+
+Tab 补全命令 / 文章 slug / 标签 · ↑↓ 翻历史（刷新后仍然在）</span>`);
         break;
-      case 'neofetch':
+      case "neofetch":
         neofetch();
         break;
-      case 'whoami':
+      case "whoami":
         print(`smallAW —— 网络安全脚本小子 / OI 残党 / 二次元 (๑˃̵ᴗ˂̵)و`);
         break;
-      case 'ls':
+      case "ls":
         print(`content/  src/  public/  dreams/  waifus/  <span class="dim">.config</span>`);
         break;
-      case 'waifu':
+      case "cat": {
+        const arg = args.join(" ").trim();
+        if (!arg) {
+          print(`<span class="dim">usage: cat &lt;slug&gt;   （Tab 可以补全文章 slug）</span>`);
+          break;
+        }
+        const posts = await getPosts();
+        const slug = arg.replace(/^\/?posts\//, "").replace(/\/$/, "");
+        const post = posts.find((p) => p.slug === slug) ?? posts.find((p) => p.slug.includes(slug));
+        if (!post) {
+          print(`<span class="err">cat: ${esc(arg)}: No such post</span>`);
+          break;
+        }
+        const tags = post.tags.length ? " · " + post.tags.map((t) => "#" + t).join(" ") : "";
+        print(`<a href="${escAttr(postHref(post.slug))}">${esc(post.title)}</a>`);
+        print(`<span class="dim">${esc(post.date + tags)}</span>`);
+        break;
+      }
+      case "grep": {
+        const q = args.join(" ").trim();
+        if (!q) {
+          print(`<span class="dim">usage: grep &lt;关键词&gt;   例：grep astro</span>`);
+          break;
+        }
+        const mod = await getPagefind();
+        if (!mod || typeof mod.search !== "function") {
+          print(`<span class="err">搜索索引没准备好——先 npm run build 生成 pagefind</span>`);
+          break;
+        }
+        print(`<span class="dim">检索 "${esc(q)}" …</span>`);
+        try {
+          const res = await mod.search(q);
+          const hits = (res?.results ?? []).slice(0, 6);
+          if (!hits.length) {
+            print(`<span class="dim">没有匹配 "${esc(q)}" 的文章 (￣▽￣)</span>`);
+            break;
+          }
+          for (const r of hits) {
+            const data = await r.data();
+            const title = data?.meta?.title ?? data?.url ?? "";
+            const url = data?.url ?? "";
+            const lines = (await extractLines(url, q)).slice(0, 2);
+            const body = lines.length ? lines : [stripTags(data?.excerpt ?? "")];
+            body.forEach((line) => {
+              print(`<a href="${escAttr(url)}">${esc(title)}</a><span class="dim">: </span>${esc(line)}`);
+            });
+          }
+          print(`<span class="dim">${hits.length} 篇命中 · 点标题跳转 · Ctrl+K 可搜全文</span>`);
+        } catch {
+          print(`<span class="err">检索失败，索引可能还没建好</span>`);
+        }
+        break;
+      }
+      case "tree": {
+        const posts = await getPosts();
+        if (!posts.length) {
+          print(`<span class="err">文章索引没加载出来，刷新后再试</span>`);
+          break;
+        }
+        const arg = (args[0] ?? "").replace(/^#/, "");
+        let body: string;
+        if (arg === "tags" || arg === "tag") {
+          body = renderTree(posts, "tag");
+        } else if (/^\d{4}$/.test(arg)) {
+          const sub = posts.filter((p) => p.date.startsWith(arg));
+          body = sub.length ? renderFlat(sub, "~/posts/" + arg) : "这一年还没有文章";
+        } else if (arg) {
+          const sub = posts.filter((p) => p.tags.includes(arg));
+          body = sub.length ? renderFlat(sub, "~/tags/#" + arg) : "没有这个标签的文章";
+        } else {
+          body = renderTree(posts, "year");
+        }
+        print(`<pre class="tshell-tree">${body}</pre>`);
+        break;
+      }
+      case "history": {
+        loadHist();
+        if (args[0] === "-c") {
+          hist = [];
+          histIdx = 0;
+          saveHist();
+          print(`<span class="ok">history 已清空</span>`);
+          break;
+        }
+        if (!hist.length) {
+          print(`<span class="dim">history 还是空的，敲点命令吧</span>`);
+          break;
+        }
+        const lines = hist.map((h, i) => String(i + 1).padStart(4, " ") + "  " + esc(h));
+        print(`<pre class="tshell-tree">${lines.join("\n")}</pre>`);
+        break;
+      }
+      case "waifu":
         waifu();
         break;
-      case 'particles': {
-        const on = args[0] !== 'off';
-        localStorage.setItem('particles', on ? 'on' : 'off');
-        document.dispatchEvent(new CustomEvent('particles', { detail: { on } }));
+      case "particles": {
+        const on = args[0] !== "off";
+        localStorage.setItem("particles", on ? "on" : "off");
+        document.dispatchEvent(new CustomEvent("particles", { detail: { on } }));
         print(on ? `<span class="ok">粒子已开启 (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧</span>` : `粒子已关闭 (￣▽￣)`);
         break;
       }
-      case 'date':
+      case "date":
         print(new Date().toString());
         break;
-      case 'echo':
-        print(esc(args.join(' ') || ' '));
+      case "echo":
+        print(esc(args.join(" ") || " "));
         break;
-      case 'clear':
-        if (out()) out()!.innerHTML = '';
+      case "clear":
+        if (out()) out()!.innerHTML = "";
         break;
-      case 'exit':
+      case "exit":
         close();
         break;
-      case 'sudo': {
-        // 裸 sudo 显示真实 usage
+      case "sudo": {
         if (!args.length) {
           print(`<span class="dim">usage: sudo command</span>`);
           break;
         }
-        // 识别 sudo rm -rf /（含 /*、-fr 等变体）→ 删根彩蛋
         const [sub, ...rest] = args;
-        const tail = rest.join(' ');
-        const flags = (tail.match(/(^|\s)-[a-z]+/g) ?? []).join('');
-        const targets = tail.replace(/(^|\s)-[a-z]+/g, '').trim();
+        const tail = rest.join(" ");
+        const flags = (tail.match(/(^|\s)-[a-z]+/g) ?? []).join("");
+        const targets = tail.replace(/(^|\s)-[a-z]+/g, "").trim();
         const rootKill =
-          sub === 'rm' && flags.includes('r') && flags.includes('f') &&
-          (targets === '/' || targets === '/*');
+          sub === "rm" && flags.includes("r") && flags.includes("f") &&
+          (targets === "/" || targets === "/*");
         if (rootKill) {
-          print(
-            `<span class="err">rm: 无法删除 '/': 权限不足</span>
-<span class="dim">（你以为是 root，其实只是个啥用没有的终端 (¬‿¬)）</span>`
-          );
+          print(`<span class="err">rm: 无法删除 /: 权限不足</span>
+<span class="dim">（你以为是 root，其实只是个啥用没有的终端 (¬‿¬)）</span>`);
         } else {
-          // 其余命令：虚拟终端不真执行，一律权限不足
-          print(
-            `<span class="err">sudo: ${esc(args.join(' '))}: 权限不足</span>
-<span class="dim">（你以为是 root，其实只是个啥用没有的终端 (¬‿¬)）</span>`
-          );
+          print(`<span class="err">sudo: ${esc(args.join(" "))}: 权限不足</span>
+<span class="dim">（你以为是 root，其实只是个啥用没有的终端 (¬‿¬)）</span>`);
         }
         break;
       }
@@ -184,19 +403,60 @@ sudo      试试就知道</span>`
     }
   }
 
+  // ---------- Tab 补全 ----------
+  async function complete() {
+    const el = input();
+    if (!el) return;
+    const value = el.value;
+    const caret = el.selectionStart ?? value.length;
+    const left = value.slice(0, caret);
+    const m = left.match(/(\S*)$/);
+    const token = m ? m[1] : "";
+    const before = left.slice(0, left.length - token.length);
+    const isCmd = before.trim() === "";
+    let pool: string[];
+    if (isCmd) {
+      pool = COMMANDS;
+    } else {
+      const posts = await getPosts();
+      const tags = Array.from(new Set(posts.flatMap((p) => p.tags)));
+      pool = posts.map((p) => p.slug).concat(tags);
+    }
+    const cands = Array.from(new Set(pool.filter((c) => c.startsWith(token) && c !== token)));
+    if (!cands.length) return;
+    if (cands.length === 1) {
+      const next = before + cands[0] + " ";
+      el.value = next + value.slice(caret);
+      el.setSelectionRange(next.length, next.length);
+      return;
+    }
+    let prefix = cands[0];
+    for (const c of cands) {
+      while (prefix && !c.startsWith(prefix)) prefix = prefix.slice(0, -1);
+      if (!prefix) break;
+    }
+    if (prefix.length > token.length) {
+      el.value = before + prefix + value.slice(caret);
+      const pos = before.length + prefix.length;
+      el.setSelectionRange(pos, pos);
+    }
+    const shown = cands.slice(0, 24).map(esc).join("  ") + (cands.length > 24 ? "  …" : "");
+    print(`<span class="dim">${shown}</span>`);
+  }
+
   // 事件委托挂 document —— View Transitions 换页后依然可用
   // 注意：$ 在 <a class="site-logo"> 里，Astro 路由的 document 级点击监听会抢先放行导航，
   // 导致终端刚弹开就随换页被替换掉。这里必须用捕获阶段拦截并 stopPropagation。
   document.addEventListener(
-    'click',
+    "click",
     (e) => {
       const t = e.target as Element | null;
       if (!t) return;
-      if (t.closest('#tshell-close')) {
+      if (t.closest("#tshell-close")) {
         close();
         return;
       }
-      if (t.closest('.site-logo .prompt-char')) {
+      if (t.closest(".site-logo .prompt-char")) {
         e.preventDefault();
         e.stopPropagation();
         open();
@@ -205,35 +465,44 @@ sudo      试试就知道</span>`
     true
   );
 
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener("keydown", (e) => {
     const t = e.target as Element | null;
     const editable =
-      t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+      t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || (t as HTMLElement).isContentEditable);
 
-    if (e.key === '`' && !editable) {
+    if (e.key === "`" && !editable) {
       e.preventDefault();
-      shell()?.classList.contains('open') ? close() : open();
+      shell()?.classList.contains("open") ? close() : open();
       return;
     }
-    if (e.key === 'Escape') {
+    if (e.key === "Escape") {
       close();
       return;
     }
-    if (t === input()) {
-      if (e.key === 'Enter') {
-        const v = input()!.value;
-        input()!.value = '';
-        run(v);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (histIdx > 0) input()!.value = history[--histIdx];
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        if (histIdx < history.length - 1) input()!.value = history[++histIdx];
-        else {
-          histIdx = history.length;
-          input()!.value = '';
-        }
+    if (t !== input()) return;
+    if (e.key === "Enter") {
+      const v = input()!.value;
+      input()!.value = "";
+      void run(v);
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      void complete();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      loadHist();
+      if (histIdx > 0) {
+        histIdx--;
+        input()!.value = hist[histIdx];
+      }
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      loadHist();
+      if (histIdx < hist.length - 1) {
+        histIdx++;
+        input()!.value = hist[histIdx];
+      } else {
+        histIdx = hist.length;
+        input()!.value = "";
       }
     }
   });

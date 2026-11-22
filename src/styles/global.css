@@ -1335,6 +1335,29 @@ img {
   font: inherit;
   color: var(--cyan);
 }
+.tshell-out a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent-dim);
+}
+.tshell-out a:hover {
+  color: var(--cyan);
+  border-bottom-color: var(--cyan);
+}
+/* tree / history 用等宽 pre，避免分支符号折行 */
+.tshell-out .tshell-tree {
+  white-space: pre;
+  color: var(--fg-muted);
+  overflow-x: auto;
+}
+.tshell-out .tshell-tree a {
+  color: var(--fg);
+  border-bottom: none;
+}
+.tshell-out .tshell-tree a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
 .site-logo .prompt-char {
   cursor: pointer;
 }
