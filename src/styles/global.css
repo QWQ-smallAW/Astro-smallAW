@@ -739,6 +739,55 @@ img {
   padding: 0;
   font-size: inherit;
 }
+
+/* ---------- 代码块复制按钮 ---------- */
+
+/* .code-wrap 由 CodeCopy.astro 在运行时包裹 <pre>，按钮绝对定位在 wrapper 上，
+   避免跟着 pre 的横向滚动一起移动 */
+.code-wrap {
+  position: relative;
+}
+.code-wrap pre {
+  margin: 0;
+}
+.code-copy {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 0.34rem 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  color: var(--fg-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s var(--ease), color 0.15s, border-color 0.15s;
+}
+.code-wrap:hover .code-copy,
+.code-copy:focus-visible {
+  opacity: 1;
+}
+.code-copy:hover {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+}
+.code-copy[data-state='done'] {
+  color: var(--accent);
+  border-color: var(--accent-dim);
+  opacity: 1;
+}
+.code-copy[data-state='fail'] {
+  color: var(--red);
+  opacity: 1;
+}
+/* 触屏没有 hover，按钮常显 */
+@media (hover: none) {
+  .code-copy { opacity: 1; }
+}
 .prose table {
   width: 100%;
   border-collapse: collapse;

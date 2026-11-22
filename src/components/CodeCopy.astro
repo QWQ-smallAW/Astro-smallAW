@@ -1,0 +1,82 @@
+---
+// 代码块一键复制：给 .prose pre 套一层 .code-wrap 并挂按钮，点击后提示 copied to clipboard ✓
+// 注意：http 页面不是安全上下文，navigator.clipboard 不可用，必须退回 execCommand
+---
+
+<script>
+  const LABEL_IDLE = "复制";
+  const LABEL_DONE = "copied to clipboard ✓";
+  const LABEL_FAIL = "复制失败";
+
+  async function copyText(text: string): Promise<boolean> {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        /* 落到下面的兜底 */
+      }
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function enhance() {
+    document.querySelectorAll(".prose pre").forEach((pre) => {
+      const el = pre as HTMLElement;
+      if (el.dataset.copyReady === "1") return;
+      if (!el.querySelector("code")) return;
+      el.dataset.copyReady = "1";
+      // 套一层 wrapper：pre 自己是 overflow-x 容器，按钮直接放进去会跟着横向滚动跑掉
+      const wrap = document.createElement("div");
+      wrap.className = "code-wrap";
+      el.parentNode?.insertBefore(wrap, el);
+      wrap.appendChild(el);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-copy";
+      btn.textContent = LABEL_IDLE;
+      btn.setAttribute("aria-label", "复制这段代码");
+      btn.setAttribute("aria-live", "polite");
+      wrap.appendChild(btn);
+    });
+  }
+
+  document.addEventListener("click", async (e) => {
+    const target = e.target as Element | null;
+    const btn = target?.closest?.(".code-copy") as HTMLElement | null;
+    if (!btn) return;
+    const code = btn.closest(".code-wrap")?.querySelector("code");
+    if (!code) return;
+    e.preventDefault();
+    const ok = await copyText((code as HTMLElement).innerText);
+    btn.textContent = ok ? LABEL_DONE : LABEL_FAIL;
+    btn.dataset.state = ok ? "done" : "fail";
+    const prev = Number(btn.dataset.timer || "0");
+    if (prev) clearTimeout(prev);
+    btn.dataset.timer = String(
+      window.setTimeout(() => {
+        btn.textContent = LABEL_IDLE;
+        delete btn.dataset.state;
+        delete btn.dataset.timer;
+      }, 1800)
+    );
+  });
+
+  enhance();
+  document.addEventListener("astro:page-load", enhance);
+</script>
