@@ -661,7 +661,7 @@ img {
 }
 
 .article-body {
-  padding: 1.8rem 0 0;
+  padding: 1.4rem 0 0;
   max-width: 100%;
 }
 
@@ -670,6 +670,10 @@ img {
 }
 .prose > * + * {
   margin-top: 1.1em;
+}
+/* 正文首元素（多为 h2）不吃 2.2em 上边距，否则和标题区虚线之间会空出近百像素 */
+.prose > :first-child {
+  margin-top: 0;
 }
 .prose h2,
 .prose h3,
