@@ -165,6 +165,8 @@ draft: false
 今天把咖啡洒在键盘上了。![现场](./coffee.jpg)
 ```
 
+- 快速创建：`npm run newnote -- "早晨" 2026-12-13-coffee --tags 日常,摄影`；标题可省，用 `--slug` 指定文件夹名
+- 常用选项：`--date`、`--tags`、`--size full`/`--full`、`--publish`；默认 `draft: true`
 - `date` 决定便签归到哪个月，同月便签集中展示在 `/notes/YYYY-MM/`
 - `/notes/` 按月列出所有便签；首页固定显示当前月的入口
 - 桌面端两列自动排布，`size: full` 的便签跨整行；手机端单列

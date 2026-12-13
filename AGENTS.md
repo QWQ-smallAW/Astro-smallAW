@@ -31,7 +31,8 @@
 | `npm run dev` | 开发服务器，默认 `http://localhost:4321`；无 Pagefind 索引 |
 | `npm run build` | `astro build && pagefind --site dist`，产物 `dist/` |
 | `npm run preview` | 预览构建产物；搜索可用 |
-| `npm run newpost -- "标题" [slug]` | 新建文章草稿；只支持文章，不支持月便签 |
+| `npm run newpost -- "标题" [slug]` | 新建文章草稿；只支持文章 |
+| `npm run newnote -- "标题" [slug]` | 新建月便签；标题可省，支持日期/标签/尺寸/发布 |
 | `npx astro check` | 可选类型检查；未安装 `@astrojs/check` 时不可直接使用 |
 
 没有测试、lint、typecheck 脚本。`astro build` **不会**执行 TypeScript 类型检查。

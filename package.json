@@ -11,6 +11,7 @@
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "newpost": "node scripts/newpost.mjs",
+    "newnote": "node scripts/newnote.mjs",
     "astro": "astro"
   },
   "dependencies": {

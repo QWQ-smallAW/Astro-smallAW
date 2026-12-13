@@ -137,7 +137,9 @@ draft: true
 - `npm run build` 不生成路由、不进入列表/标签/RSS。
 - 写完改为 `false` 再发布。
 
-## 7. 新建文章
+## 7. 新建内容
+
+### 文章
 
 ```bash
 npm run newpost -- "文章标题" my-post-slug
@@ -147,7 +149,20 @@ npm run newpost -- "文章标题" my-post-slug
 - 中文标题必须手动给英文 slug。
 - 生成 `content/blog/<slug>/index.md`，默认 `draft: true`。
 - 自动填 `title` / `date` / 空 `description` / `tags: []`。
-- **没有**便签生成脚本；月便签手动建文件夹。
+
+### 月便签
+
+```bash
+npm run newnote -- "早晨" 2026-12-13-coffee --tags 日常,摄影
+npm run newnote -- --slug 2026-12-13-coffee --date 2026-12-13 --publish
+```
+
+- 标题可省略；省略时只显示日期，但必须用 `--slug` 指定文件夹名。
+- 默认日期今天、标签 `日常`、`size: half`、`order: 0`、`draft: true`。
+- `--date` 决定归到哪个月；`--size full` 或 `--full` 跨整行。
+- `--publish` 直接写 `draft: false`；省略则保持草稿。
+- 生成 `content/notes/<slug>/index.md`；图片放同文件夹。
+- 已有同 slug 会报错，换一个 slug。
 
 ## 8. 搜索
 
