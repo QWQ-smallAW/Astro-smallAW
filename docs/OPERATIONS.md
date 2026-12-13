@@ -22,6 +22,8 @@ npm run preview   # 预览 dist，搜索可用
 npm run newpost -- "标题" slug
 ```
 
+- 默认不启动 `npm run dev` / `npm run preview`；构建与人工验收由用户本地做。
+  若为验证启动，交付前必须停止，并确认没有残留进程/服务。
 - `npm run build` 是唯一的构建门禁；没有测试/lint/typecheck 脚本。
 - `astro build` 会做 Astro 模板/模块解析，但**不会**执行 TypeScript 类型检查。
 - 需要类型检查时另行安装 `@astrojs/check` 并运行 `npx astro check`。
