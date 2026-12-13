@@ -95,7 +95,7 @@ content/notes/**/index.md
 
 - `<head>`：meta、favicon、RSS、标题、首帧主题脚本、`<ClientRouter />`。
 - 顶栏：logo、居中导航（首页/归档/便签/标签/关于）、搜索按钮、主题切换。
-- 首页通过 `slot name="banner"` 显示全宽刊头。双栏左侧为 sticky 作者栏（`Profile` + `slot name="sidebar"`），右侧为 `<slot />`。首页把本月便签放在作者栏，窄屏时移至文章列表上方。
+- 首页通过 `slot name="banner"` 显示全宽刊头。双栏左侧为 sticky 作者栏（`Profile` + `slot name="sidebar"`），右侧为 `<slot />`。首页主栏先展示本月便签，再列出最新文章。
 - 全局挂载：`SearchModal`、`Lightbox`、`TerminalShell`、`Particles`、toast、`CodeCopy`。
 - 页脚：版权、CC BY-SA 4.0、RSS、源码、萌 ICP 备。
 - 全局脚本：主题切换、滚动渐入、粉色风暴事件。

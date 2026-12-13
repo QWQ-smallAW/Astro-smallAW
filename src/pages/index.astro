@@ -28,12 +28,14 @@ const currentMonth = monthsWithCurrent(await getCollection('notes')).find((m) =>
     </div>
   </section>
 
-  <section class="month-preview" slot="sidebar">
+  <section class="month-preview">
     <h2>
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-        <path fill-rule="evenodd" d="M2 3h3V1h2v2h6V1h2v2h3v15H2zM4 8v8h12V8zM6 10h3v2H6zm5 0h3v2h-3z" />
-      </svg>
-      <a href={withBase(`/notes/${currentMonth.key}/`)}>本月便签</a>
+      <a href={withBase(`/notes/${currentMonth.key}/`)}>
+        <svg width="24" height="24" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M2 3h3V1h2v2h6V1h2v2h3v15H2zM4 8v8h12V8zM6 10h3v2H6zm5 0h3v2h-3z" />
+        </svg>
+        本月便签
+      </a>
       <span>{currentMonth.count} 条</span>
     </h2>
     <p>{currentMonth.excerpt}</p>

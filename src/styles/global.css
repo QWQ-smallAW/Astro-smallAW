@@ -288,30 +288,51 @@ img {
 }
 
 .month-preview {
-  padding: 1.5rem 0.4rem 0;
-  border-top: 1px solid var(--border);
-  font-size: 0.875rem;
-  color: var(--fg-muted);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
+  padding: 1.25rem;
+  border-left: 4px solid var(--accent);
+  background: var(--bg-elevated);
 }
 .month-preview h2 {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  color: var(--accent);
+  gap: 0.65rem;
+  font-size: 1.35rem;
+  line-height: 1.5;
   margin: 0;
 }
 .month-preview h2 a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   color: var(--fg);
 }
+.month-preview svg {
+  color: var(--accent);
+}
+.month-preview h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
 .month-preview h2 span {
-  margin-left: auto;
-  color: var(--fg-faint);
-  font-size: 0.8rem;
+  color: var(--fg-muted);
+  font-size: 0.875rem;
   font-weight: 400;
 }
 .month-preview p {
-  margin: 0.7rem 0;
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.month-preview > a {
+  position: relative;
+  grid-area: 1 / 2;
+  font-size: 0.875rem;
 }
 
 /* ---------- 页头 ---------- */
@@ -1321,23 +1342,6 @@ img {
     grid-area: socials;
     margin: 0;
   }
-  .month-preview {
-    padding: 0.75rem 0;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .month-preview h2, .month-preview > a {
-    flex-shrink: 0;
-  }
-  .month-preview p {
-    margin: 0;
-    flex: 1;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    overflow: hidden;
-  }
   .masthead h1 {
     font-size: 4.35vw;
   }
@@ -1419,14 +1423,15 @@ img {
     height: 18px;
   }
   .month-preview {
-    gap: 0.5rem;
-    font-size: 0.8rem;
+    margin-bottom: 1.4rem;
+    padding: 1rem;
+    font-size: 0.95rem;
   }
   .month-preview h2 {
-    font-size: 0.9rem;
+    font-size: 1.15rem;
   }
-  .month-preview h2 span {
-    display: none;
+  .month-preview > a {
+    font-size: 0.8rem;
   }
   .post-item {
     padding: 1.1rem 0;
