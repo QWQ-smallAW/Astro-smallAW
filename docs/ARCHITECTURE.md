@@ -9,7 +9,7 @@
 - **样式**：单文件手写 CSS（`src/styles/global.css`），无 UI 框架、无 CSS-in-JS。
 - **交互**：原生 `<script>` + View Transitions；没有 React/Vue/Svelte 运行时。
 - **搜索**：构建后 Pagefind 索引 `dist/`。
-- **评论**：Twikoo，文章页下方异步加载。
+- **评论**：Twikoo，文章页与月便签页下方异步加载；月便签按月份页面路径独立线程。
 - **部署**：GitHub Pages / Cloudflare Pages；无服务端运行时。
 
 ## 2. 构建与数据流
@@ -111,6 +111,7 @@ content/notes/**/index.md
 ### 月便签页 (`src/pages/notes/[month].astro`)
 
 - `getStaticPaths()` 使用 `monthsWithCurrent()`，保证当前月即使为空也有入口。
+- 当月便签数 `> 0` 时，页尾渲染 `Comments`；评论线程按 `/notes/<YYYY-MM>/` 路径区分。
 - 每条便签先 `render()`，再放进 `.note-grid`。
 - 卡片使用 `.note-card`；`size: full` 加 `.note-card--full`。
 - 空月份显示空状态；有相邻月份时显示导航。
@@ -125,7 +126,7 @@ content/notes/**/index.md
 | `SidebarToc.astro` | 文章目录 | 滚动 spy 高亮；`astro:page-load` 重初始化 |
 | `SearchModal.astro` | 全屏搜索浮层 | 惰性 import `pagefind/pagefind.js`；Ctrl/⌘+K、Esc、↑↓、防抖 |
 | `TerminalShell.astro` | quake 式迷你终端 | 读 `posts.json` + Pagefind；localStorage 历史；捕获阶段拦截 logo 点击 |
-| `Comments.astro` | Twikoo 评论区 | 惰性加载；版本锁 2.0.13；`<style>` 暂存/恢复；就绪后再标记 inited |
+| `Comments.astro` | 文章/月便签评论区 | 惰性加载；版本锁 2.0.13；`<style>` 暂存/恢复；就绪后再标记 inited |
 | `Lightbox.astro` | 正文图片灯箱 | 事件委托；`astro:after-swap` 关闭 |
 | `CodeCopy.astro` | 代码块复制按钮 | 运行时包裹 `.code-wrap`；`astro:page-load` 增强 |
 | `Particles.astro` | 季节粒子 | 3–5 月樱花、11–1 月雪；尊重 reduced-motion |

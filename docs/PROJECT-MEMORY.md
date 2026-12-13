@@ -8,7 +8,7 @@
 
 - 文章：7 篇（ai-astro / apple-means-goodnight-1 / cve-2026-85046 /
   gouzaodasai / image-bed-using-github-cloudflare / noip2025qwq / vmware）。
-- 月便签：功能已实现；`content/notes/` 暂无正式便签。
+- 月便签：功能已实现；当前已有便签，数量与内容以 `content/notes/` 为准。
 - 部署：GitHub Pages / Cloudflare Pages；阿里云 Nginx 配置已删除。
 - Git：`origin = github.com/QWQ-smallAW/Astro-smallAW`；
   本地 `main` 领先 `origin/main`，未 push（具体数量以 `git status -sb` 为准）。
@@ -31,6 +31,7 @@
 | 2026-12-13 | 删除阿里云 Nginx 部署配置 | 用户要求；只保留 GH Pages / CF Pages |
 | 2026-12-13 | 月便签：按月聚合、块状排版、默认标签 `日常` | 类似 QQ 空间的碎片表达，集中在月度页面 |
 | 2026-12-13 | 新增 `newnote` CLI | 降低月便签创建成本；与 `newpost` 同风格 |
+| 2026-12-13 | 月便签页复用 Twikoo 评论 | 每月一个线程，避免每条便签多实例 |
 | 2026-12-13 | 文档分层：`AGENTS.md` + `docs/` | 让其他 agent/机器可移植地接手 |
 
 ## 3. 关键教训
@@ -89,7 +90,6 @@
 
 ## 5. 待办
 
-- [ ] 写第一条正式月便签（当前月为空）。
 - [ ] 推送本地提交（由用户决定）。
 - [ ] Twikoo 管理员密码、反垃圾设置（若尚未完成）。
 - [ ] 正式域名 / HTTPS（如需要）。

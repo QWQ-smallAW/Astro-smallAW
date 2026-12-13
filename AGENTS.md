@@ -19,7 +19,7 @@
 - 无 UI 框架；样式集中在 `src/styles/global.css`，手写 CSS 设计系统。
 - 终端风界面：深色优先、浅色可切换、View Transitions、滚动渐入。
 - 内容：`content/blog/` 文章 + `content/notes/` 月便签。
-- 搜索：构建期 Pagefind；评论：Twikoo 2.0.13（前后端主版本必须一致）。
+- 搜索：构建期 Pagefind；评论：Twikoo 2.0.13，文章页 + 月便签页（前后端主版本必须一致）。
 - 输出：`dist/`；部署 GitHub Pages / Cloudflare Pages。
 - 阿里云 Nginx 部署配置已于 2026-12-13 删除，**不要恢复**，除非用户明确要求。
 

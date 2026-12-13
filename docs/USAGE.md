@@ -213,7 +213,7 @@ draft: false
    ```ts
    export const TWIKOO_ENVID = 'https://twikoo-xxx.vercel.app';
    ```
-3. 重新构建部署。文章页底部自动出现评论区
+3. 重新构建部署。文章页和月便签页底部自动出现评论区（月便签按月份独立线程）
 
 ### 上线后必做
 
