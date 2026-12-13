@@ -1,7 +1,6 @@
 # AGENTS.md — 开发 agent 入口
 
-> 本文件是本仓库给编码 agent 的唯一入口。项目知识以受版本控制的 `AGENTS.md` + `docs/` 为准；
-> `.workbuddy/memory/` 只是本机历史日志，已被 `.gitignore` 忽略，**不能作为其他机器或未来会话的事实来源**。
+> 本文件是本仓库给编码 agent 的唯一入口。项目知识以受版本控制的 `AGENTS.md` + `docs/` 为准。
 
 ## 0. 阅读顺序
 
@@ -52,7 +51,7 @@
 - `SITE`：默认 `https://example.com`，影响 sitemap / robots.txt / RSS 的绝对地址。
 - `BASE_PATH`：默认 `/`；子路径部署必须设置。
 - 所有站内链接、静态资源引用必须走 `withBase()`；不要手写绝对路径。
-- `dist/`、`.astro/`、`node_modules/`、`.env*`、`.workbuddy/` 均不提交。
+- `dist/`、`.astro/`、`node_modules/`、`.env*` 均不提交。
 
 ### 内容 schema
 
@@ -150,7 +149,6 @@ docs/                     # 项目文档
 - 不要把 Twikoo 改到与后端不一致的版本。
 - 不要为了“看起来完整”添加占位文章、假数据、TODO 或未接线的页面。
 - 不要自动 push，不要改写用户未要求处理的内容。
-- 不要把 `.workbuddy/` 当作可移植知识库。
 
 ## 8. 完成定义
 

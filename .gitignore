@@ -15,6 +15,3 @@ pnpm-debug.log*
 
 # system
 .DS_Store
-
-# assistant workspace data
-.workbuddy/
