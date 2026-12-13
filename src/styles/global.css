@@ -1390,6 +1390,12 @@ img {
   [data-theme='light'] .masthead {
     background-image: var(--day-mobile);
   }
+  html.pink-storm .masthead {
+    background-image: var(--pink-night-mobile);
+  }
+  html.pink-storm[data-theme='light'] .masthead {
+    background-image: var(--pink-day-mobile);
+  }
   .masthead .container {
     padding: 1.5rem 1rem 8rem;
   }
@@ -1673,6 +1679,20 @@ html.pink-storm[data-theme='light'] {
   --cyan: #9d2f66;
   --amber: #b4556b;
   --red: #b91c4c;
+}
+
+/* 首页湖景：粉色风暴期间换成樱色调版本 */
+html.pink-storm .masthead {
+  background-color: #140a11;
+  background-image: var(--pink-night);
+  transition: background-color 0.3s var(--ease);
+}
+html.pink-storm[data-theme='light'] .masthead {
+  background-color: #fdf4f8;
+  background-image: var(--pink-day);
+}
+html.pink-storm[data-theme='light'] .masthead p {
+  color: #6b3f54;
 }
 
 /* 层次分配：名字最亮（强调色）→ 签名/正文粉灰 → 次要信息淡粉 */

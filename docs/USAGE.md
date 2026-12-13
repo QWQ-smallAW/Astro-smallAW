@@ -245,7 +245,7 @@ draft: false
 | `--accent` | 强调色（链接、当前页、光标） |
 | `--cyan` / `--amber` / `--red` | 少量点缀色 |
 
-明暗主题分别修改对应变量。首页湖景跟随主题切换，桌面图是 `public/lake-day.png` 和 `public/lake-night.png`，手机图为同名的 `-mobile.png`。更换时建议沿用原图比例。**注意**：`--shiki-dark` 相关的代码高亮切换规则不要动（见 7.3）。
+明暗主题分别修改对应变量。首页湖景跟随主题切换，桌面图是 `public/lake-day.png` 和 `public/lake-night.png`，手机图为同名的 `-mobile.png`。粉色风暴另有樱色调版本（`lake-pink-*.png`）。更换时建议沿用原图比例。**注意**：`--shiki-dark` 相关的代码高亮切换规则不要动（见 7.3）。
 
 ### 7.2 字体
 
