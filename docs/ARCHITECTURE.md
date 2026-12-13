@@ -67,7 +67,7 @@ content/notes/**/index.md
 - `title: string` 必填
 - `date: Date` 必填（`z.coerce.date()`）
 - `description?: string`
-- `updated?: Date`；距构建时间 > 7 天时文章头部显示过时提示
+- `updated?: Date`；距访客本地日期 > 7 天时文章头部显示过时提示
 - `tags: string[]`，默认 `[]`
 - `draft: boolean`，默认 `false`
 
@@ -103,7 +103,7 @@ content/notes/**/index.md
 ### PostLayout (`src/layouts/PostLayout.astro`)
 
 - 文章头：归档链接、标题、日期/更新日期、阅读时长、标签。
-- 过时提示：`updated ?? date` 距构建时间 > 7 天。
+- 过时提示：`updated ?? date` 距访客本地日期 > 7 天；构建值作无 JS 回退，客户端在 `astro:page-load` 时重算天数并切换显隐。
 - 正文：`<slot />`，外层 `.prose`。
 - 侧栏：`SidebarToc` 通过 `Fragment slot="sidebar"` 注入。
 - 文末：上一篇/下一篇、`Comments`、返回首页。

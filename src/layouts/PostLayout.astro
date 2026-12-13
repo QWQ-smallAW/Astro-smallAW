@@ -15,10 +15,11 @@ interface Props {
 const { post, headings, prev, next } = Astro.props;
 const { title, date, updated, tags, description } = post.data;
 
-// 过时提示：以 updated（无则回退到发布日期）距构建时间超过 7 天为准
+// 过时提示：以 updated（无则回退到发布日期）距访客当天超过 7 天为准
 const lastMod = updated ?? date;
 const DAY_MS = 24 * 60 * 60 * 1000;
-const elapsedDays = Math.floor((Date.now() - lastMod.getTime()) / DAY_MS);
+const dayStamp = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+const elapsedDays = Math.round((dayStamp(new Date()) - dayStamp(lastMod)) / DAY_MS);
 const isStale = elapsedDays > 7;
 ---
 
@@ -47,11 +48,15 @@ const isStale = elapsedDays > 7;
       )}
     </header>
 
-    {isStale && (
-      <div class="stale-notice" role="note">
-        <span class="mark">[!]</span> 本文最后更新于 {formatDate(lastMod)}，距今已 {elapsedDays} 天，内容可能已经过时，请酌情参考。
-      </div>
-    )}
+    <div
+      class="stale-notice"
+      role="note"
+      hidden={!isStale}
+      data-stale-notice
+      data-last-date={formatDate(lastMod)}
+    >
+      <span class="mark">[!]</span> 本文最后更新于 {formatDate(lastMod)}，距今已 <span data-elapsed>{elapsedDays}</span> 天，内容可能已经过时，请酌情参考。
+    </div>
 
     <div class="article-body">
       <div class="prose">
@@ -85,3 +90,23 @@ const isStale = elapsedDays > 7;
     </p>
   </article>
 </BaseLayout>
+
+<script>
+  // 按访客当天日期实时计算天数；View Transitions 换页后重新执行
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const updateStaleNotices = () => {
+    const now = new Date();
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    for (const el of document.querySelectorAll<HTMLElement>('[data-stale-notice]')) {
+      const last = (el.dataset.lastDate ?? '').split('-').map(Number);
+      if (last.length !== 3 || last.some((n) => !Number.isFinite(n))) continue;
+      const [year, month, day] = last;
+      const days = Math.round((today - Date.UTC(year, month - 1, day)) / DAY_MS);
+      const counter = el.querySelector<HTMLElement>('[data-elapsed]');
+      if (counter) counter.textContent = String(days);
+      el.hidden = days <= 7;
+    }
+  };
+  document.addEventListener('astro:page-load', updateStaleNotices);
+  updateStaleNotices();
+</script>
