@@ -17,8 +17,9 @@ const { title, date, updated, tags, description } = post.data;
 
 // 过时提示：以 updated（无则回退到发布日期）距构建时间超过 7 天为准
 const lastMod = updated ?? date;
-const STALE_MS = 7 * 24 * 60 * 60 * 1000;
-const isStale = Date.now() - lastMod.getTime() > STALE_MS;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const elapsedDays = Math.floor((Date.now() - lastMod.getTime()) / DAY_MS);
+const isStale = elapsedDays > 7;
 ---
 
 <BaseLayout title={title} description={description}>
@@ -48,8 +49,7 @@ const isStale = Date.now() - lastMod.getTime() > STALE_MS;
 
     {isStale && (
       <div class="stale-notice" role="note">
-        <span class="mark">[!]</span> 本文最后更新于 {formatDate(lastMod)}，距今已超过 7
-        天，内容可能已经过时，请酌情参考。
+        <span class="mark">[!]</span> 本文最后更新于 {formatDate(lastMod)}，距今已 {elapsedDays} 天，内容可能已经过时，请酌情参考。
       </div>
     )}
 
