@@ -2,7 +2,8 @@
 
 一份手把手的说明：从拿到项目到发布第一篇文章、配置个人信息、开启评论与搜索，再到上线。
 
-> 开发与架构视角的内容见根目录 `README.md`；本文面向日常使用。
+> 文档索引见 [README.md](README.md)；开发/agent 入口见 [../AGENTS.md](../AGENTS.md)；
+> 架构见 [ARCHITECTURE.md](ARCHITECTURE.md)，完整内容字段见 [CONTENT.md](CONTENT.md)。本文面向日常使用。
 
 ---
 
@@ -114,7 +115,9 @@ draft: false
 | `tags` | 可省 | 标签数组，自动聚合到标签页 |
 | `draft` | 可省 | `true` = 构建时隐藏（草稿） |
 
-字段名写错会在 `npm run build` 时**直接报错**并指出位置——这是故意的，保证列表页永不出现半成品。
+已声明字段会做类型校验；必填缺失或类型错误会在 `npm run build` 时报错并指出位置。
+Zod 默认会丢弃未声明字段，**字段名拼错不会报错**，只是被忽略——写完请对照字段表。
+完整字段与写作约定见 [CONTENT.md](CONTENT.md)。
 
 ### 3.3 图片
 
@@ -285,9 +288,9 @@ draft: false
 
 ## 9. 部署前检查清单
 
-- [ ] `site.config.ts` 无占位内容（作者、签名、4 个社交链接、repo）
+- [ ] `site.config.ts` 无占位内容（作者、签名、社交链接、repo）
 - [ ] 头像已替换
-- [ ] 示例文章已删除或替换（`content/blog/` 下 4 篇）
+- [ ] 文章/便签内容已替换为真实内容（检查 `content/blog/` 与 `content/notes/`）
 - [ ] `about` 页的自我介绍已修改（`src/pages/about.astro`）
 - [ ] `SITE` 环境变量指向正式域名
 - [ ] Node 构建环境 ≥ 22.22（GH Actions 已配 22；CF Pages 设 `NODE_VERSION=22`）
@@ -304,13 +307,15 @@ draft: false
 检查 `TWIKOO_ENVID` 是否已填、是否重新构建过；Twikoo 后端免费额度休眠时首次加载会慢几秒。
 
 **Q：构建报 frontmatter 错误？**
-报错信息会指出具体文件和字段，通常是 `date` 格式（要 `YYYY-MM-DD`）或 tags 拼写问题。
+报错信息会指出具体文件和字段，通常是 `date` 格式（要 `YYYY-MM-DD`）、必填字段缺失
+或便签 `size` 不是 `half|full`。字段名拼错可能被静默忽略，请对照 [CONTENT.md](CONTENT.md)。
 
 **Q：GitHub Actions 构建失败提示 Node 版本？**
 确认 workflow 里 `node-version: 22`，且 `package.json` 的 `engines.node` 为 `>=22.22.0`。
 
 **Q：换电脑 / 换人接手？**
-克隆仓库 → `npm install` → 全部个性化配置都在 `src/site.config.ts` 和 `content/` 里，无隐藏状态。
+克隆仓库 → `npm install` → 先读 [../AGENTS.md](../AGENTS.md) 和 [README.md](README.md)。
+个性化配置在 `src/site.config.ts` 和 `content/`；长期决策与历史坑见 [PROJECT-MEMORY.md](PROJECT-MEMORY.md)。
 
 **Q：想加新页面（如友链）？**
 在 `src/pages/` 下新建 `.astro`，复制 `about.astro` 的结构即可；导航入口在 `src/layouts/BaseLayout.astro` 的 `<nav>` 里加一项。

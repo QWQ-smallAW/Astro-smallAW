@@ -1,0 +1,180 @@
+# 内容写作
+
+> 面向站长的完整操作手册见 [`USAGE.md`](USAGE.md)。本文件是文章/月便签的格式参考，
+> 也是 agent 修改内容 schema 时必须同步的文档。
+
+## 1. 目录约定
+
+一条内容一个文件夹，文件夹名就是 slug：
+
+```text
+content/
+├── blog/
+│   └── my-post/
+│       ├── index.md
+│       └── images/        # 可选
+│           └── cover.png
+└── notes/
+    └── 2026-12-13-morning/
+        ├── index.md
+        └── coffee.jpg
+```
+
+- 文章 URL：`/posts/<slug>/`
+- 月便签月份：由 frontmatter 的 `date` 决定，**不要求文件夹名带月份**。
+- slug 和图片文件名建议用英文/拼音/数字/连字符，避免中文路径编码问题。
+- 图片放内容同文件夹，Markdown 用相对路径引用；构建时 Astro 自动优化进 `_astro/`。
+
+## 2. 文章
+
+### frontmatter
+
+```yaml
+---
+title: 文章标题
+description: 一两句话的摘要（列表页、RSS、搜索）
+date: 2026-12-13
+updated: 2026-12-20     # 可选
+tags: [随笔, 教程]
+draft: false
+---
+```
+
+| 字段 | 必填 | 类型 | 说明 |
+|---|---|---|---|
+| `title` | 是 | string | 标题；正文不要再写 H1 |
+| `date` | 是 | date | 发布日期，影响排序与归档年份 |
+| `description` | 否 | string | 摘要；列表页/RSS 使用 |
+| `updated` | 否 | date | 更新时间；与 `date` 不同时显示“更新于” |
+| `tags` | 否 | string[] | 默认 `[]`，自动聚合到标签页 |
+| `draft` | 否 | boolean | 默认 `false`；`true` 构建时隐藏 |
+
+`updated ?? date` 距**构建时间**超过 7 天时，文章头部显示过时提示。
+这是构建期计算，重新构建会刷新判断。
+
+### URL 与排序
+
+- URL 由文件夹名决定：`content/blog/hello-world/index.md` → `/posts/hello-world/`。
+- 已发布文章按 `date` 倒序；首页取前 10 篇。
+- 上一篇/下一篇按同一排序生成。
+
+## 3. 月便签
+
+### frontmatter
+
+```yaml
+---
+date: 2026-12-13
+title: 早晨            # 可选
+tags: [日常, 摄影]     # 可选，默认 [日常]
+size: half             # half | full
+order: 0               # 同一天内排序，越小越靠前
+draft: false
+---
+```
+
+| 字段 | 必填 | 类型 | 说明 |
+|---|---|---|---|
+| `date` | 是 | date | 决定归到哪个月 |
+| `title` | 否 | string | 不写时只显示日期 |
+| `tags` | 否 | string[] | 默认 `['日常']` |
+| `size` | 否 | `half \| full` | 默认 `half`；`full` 跨整行 |
+| `order` | 否 | number | 默认 `0`；仅同一天内生效 |
+| `draft` | 否 | boolean | 默认 `false` |
+
+### 展示规则
+
+- `/notes/`：按月份倒序列出所有月份。
+- `/notes/<YYYY-MM>/`：该月便签块状排版。
+  - 桌面：两列 grid，`grid-auto-flow: dense`。
+  - `size: full`：跨整行。
+  - `max-width: 640px`：单列。
+- 首页：文章列表上方固定当前月入口；当前月按**构建时日期**计算。
+- 当前月没有便签时仍显示 0 条的空卡；写第一条后正常展示。
+- 便签不进入 RSS、归档；它们有独立的月份页面。
+- 便签标签与文章标签一起聚合到 `/tags/`。
+
+### 空集合警告
+
+`content/notes/` 只有 `.gitkeep` 时，构建会提示：
+
+```text
+[glob-loader] No files found matching "**/index.md" in directory "content\notes"
+```
+
+这是正常警告，构建仍成功。写入第一条便签后消失。
+
+## 4. Markdown 规范
+
+- 正文**不要写 H1**；标题由 frontmatter 提供。
+- 从 `##` 开始，不跳级（`##` → `###`）。
+- 代码块必须标语言，便于 Shiki 高亮。
+- 图片用相对路径：
+
+```markdown
+![说明](./coffee.jpg)
+```
+
+- 支持 PNG / JPG / WebP / SVG；构建时自动压缩并加内容哈希。
+- 站内链接不要手写 `https://域名/...`；在页面组件中使用 `withBase()`。
+- 内容文件统一 LF（`.gitattributes` 已配置）。
+
+## 5. 标签
+
+- 文章：`tags: [随笔, 教程]`；便签：`tags: [日常, 摄影]`。
+- 不需要注册；`/tags/` 自动聚合文章 + 便签计数。
+- 标签 URL 由 `tagSlug()` 生成：去空白、空格转连字符，中文保留。
+- 建议：一篇文章 ≤ 3 个标签；优先复用已有标签。
+- 草稿不参与标签计数与标签页生成（`sortPosts` / `sortNotes` 过滤）。
+
+## 6. 草稿
+
+```yaml
+draft: true
+```
+
+- `npm run dev` 仍可预览。
+- `npm run build` 不生成路由、不进入列表/标签/RSS。
+- 写完改为 `false` 再发布。
+
+## 7. 新建文章
+
+```bash
+npm run newpost -- "文章标题" my-post-slug
+```
+
+- 纯英文标题可省略 slug。
+- 中文标题必须手动给英文 slug。
+- 生成 `content/blog/<slug>/index.md`，默认 `draft: true`。
+- 自动填 `title` / `date` / 空 `description` / `tags: []`。
+- **没有**便签生成脚本；月便签手动建文件夹。
+
+## 8. 搜索
+
+- Pagefind 在 `npm run build` 后索引 `dist/`。
+- 搜索覆盖文章和便签页面；摘要来自构建期 Markdown。
+- `npm run dev` 下搜索不可用，属正常。
+- 本地体验完整搜索：`npm run build && npm run preview`。
+
+## 9. 常见错误
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| 构建报 frontmatter 错误 | 必填缺失、日期无法解析、`size` 非法 | 按报错文件/字段修 |
+| 字段写了但页面没变化 | Zod 未声明字段被静默丢弃 | 对照本文件字段表；不要拼错 |
+| 文章 404 | 文件夹没有 `index.md`，或 slug 不符 | 检查 `content/blog/<slug>/index.md` |
+| 便签没出现在某月 | `date` 不是目标月份 | 改 `date`，不是文件夹名 |
+| 图片不显示 | 用了站内绝对路径或图片不在同文件夹 | 改相对路径 `./image.png` |
+| 首页便签月份不对 | 当前月按构建时日期计算 | 重新构建；跨月后需要重新部署 |
+| 标签页没有新标签 | 内容仍是 `draft: true`，或未重新构建 | 改 `draft: false` 后构建 |
+
+## 10. 内容检查清单
+
+- [ ] 文件夹名是英文 slug。
+- [ ] `index.md` 在内容文件夹内。
+- [ ] frontmatter 字段名、类型正确。
+- [ ] 正文没有 H1，标题层级不跳级。
+- [ ] 图片相对路径、同文件夹存在。
+- [ ] 标签复用已有词，数量合理。
+- [ ] 发布前 `draft: false`。
+- [ ] `npm run build` 通过（需要验证时）。
