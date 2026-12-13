@@ -55,6 +55,7 @@ const isActive = (path: string) =>
         <nav class="site-nav" aria-label="主导航">
           <a href={withBase('/')} aria-current={isActive('/') ? 'true' : undefined}>首页</a>
           <a href={withBase('/archive/')} aria-current={isActive('/archive') ? 'true' : undefined}>归档</a>
+          <a href={withBase('/notes/')} aria-current={isActive('/notes') ? 'true' : undefined}>便签</a>
           <a href={withBase('/tags/')} aria-current={isActive('/tags') ? 'true' : undefined}>标签</a>
           <a href={withBase('/about/')} aria-current={isActive('/about') ? 'true' : undefined}>关于</a>
         </nav>

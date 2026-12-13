@@ -45,6 +45,35 @@ draft: false        # true 则构建时隐藏
 - frontmatter 字段有类型校验，写错会在构建时报错
 - 标签自动聚合到 `/tags/`，无需额外注册
 
+## 月便签
+
+一条便签一个文件夹，结构同文章；`date` 决定归到哪个月：
+
+```
+content/notes/
+└── 2026-12-13-morning/
+    ├── index.md
+    └── coffee.jpg        # 同文件夹相对路径引用
+```
+
+`index.md` 示例：
+
+```yaml
+---
+date: 2026-12-13
+title: 早晨（可选，不写就只显示日期）
+tags: [日常, 摄影]   # 省略时默认 [日常]
+size: half           # half=半宽，full=整行
+order: 0             # 同一天内排序，越小越靠前
+draft: false
+---
+今天把咖啡洒在键盘上了。
+```
+
+- `/notes/` 按月列出；`/notes/2026-12/` 是当月块状排版（桌面两列，手机单列）
+- 首页固定展示当前月的月便签入口；跨月后重新构建/部署即切换
+- 便签标签和文章标签一起聚合到 `/tags/`
+
 ## 站点配置
 
 - **站点信息**：改 `src/site.config.ts`（标题、作者、签名、描述、社交链接、仓库地址）
@@ -101,9 +130,11 @@ draft: false        # true 则构建时隐藏
 ```
 ├── astro.config.mjs        # 站点配置（site/base/Shiki 高亮主题）
 ├── content/blog/           # 文章目录（每篇文章一个文件夹，内容为 index.md）
+├── content/notes/          # 月便签（一条便签一个文件夹，按 date 归月）
 ├── src/
 │   ├── content.config.ts   # frontmatter 类型校验
 │   ├── site.config.ts      # 站点元信息
+│   ├── notes.ts            # 月便签分组、摘要与月份排序
 │   ├── utils.ts            # 工具函数（标签聚合、阅读时长等）
 │   ├── layouts/            # BaseLayout / PostLayout
 │   ├── components/         # 文章列表项、搜索浮层（Ctrl/⌘+K）、侧栏资料卡、侧栏文章目录

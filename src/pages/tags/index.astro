@@ -1,11 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { collectTags, tagSlug, withBase } from '../../utils';
+import { collectTags, mergeTagCounts, sortPosts, tagSlug, withBase } from '../../utils';
+import { sortNotes } from '../../notes';
 import { SITE } from '../../site.config';
 
-const posts = await getCollection('blog');
-const tags = [...collectTags(posts).entries()];
+const posts = sortPosts(await getCollection('blog'));
+const notes = sortNotes(await getCollection('notes'));
+const tags = [...mergeTagCounts(collectTags(posts), collectTags(notes)).entries()];
 ---
 
 <BaseLayout title="标签" description="按标签浏览文章">

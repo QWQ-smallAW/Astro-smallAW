@@ -2,10 +2,14 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostItem from '../components/PostItem.astro';
+import MonthItem from '../components/MonthItem.astro';
 import { sortPosts, withBase } from '../utils';
+import { currentMonthKey, emptyMonth, monthsWithCurrent } from '../notes';
 import { SITE } from '../site.config';
 
 const posts = sortPosts(await getCollection('blog')).slice(0, 10);
+const currentKey = currentMonthKey();
+const currentMonth = monthsWithCurrent(await getCollection('notes')).find((m) => m.key === currentKey) ?? emptyMonth(currentKey);
 ---
 
 <BaseLayout>
@@ -19,6 +23,14 @@ const posts = sortPosts(await getCollection('blog')).slice(0, 10);
     </h1>
     <p>{SITE.description}</p>
   </section>
+
+  <div class="section-head">$ ls ./notes/{currentMonth.key}</div>
+  <ul class="post-list">
+    <MonthItem month={currentMonth} current />
+  </ul>
+  <p class="back-home">
+    <a href={withBase('/notes/')}>$ ls ./notes --all</a>
+  </p>
 
   <div class="section-head">$ ls ./posts</div>
   <ul class="post-list">

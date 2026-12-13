@@ -611,6 +611,91 @@ img {
   margin-left: 0.2em;
 }
 
+/* ---------- 月便签 ---------- */
+
+.month-item.current {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+}
+.month-item.current:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.month-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--accent);
+  border: 1px solid var(--accent-dim);
+  border-radius: 999px;
+  padding: 0.02rem 0.5rem;
+}
+
+.note-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 1rem;
+  margin-top: 1.8rem;
+}
+
+.note-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem 1.2rem 1.2rem;
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+  transition: border-color 0.25s var(--ease);
+}
+.note-card:hover {
+  border-color: var(--border-strong);
+}
+.note-card--full {
+  grid-column: 1 / -1;
+}
+
+.note-head {
+  margin-bottom: 0.7rem;
+}
+.note-head h2 {
+  font-size: 1.02rem;
+  font-weight: 500;
+  line-height: 1.45;
+  margin: 0 0 0.35rem;
+}
+
+.note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--fg-faint);
+}
+.note-meta time::before {
+  content: '# ';
+  color: var(--accent-dim);
+}
+
+.note-tag {
+  color: var(--fg-faint);
+}
+.note-tag:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.note-prose {
+  font-size: 0.93rem;
+}
+.note-prose > :first-child {
+  margin-top: 0;
+}
+.note-prose img {
+  border: 1px solid var(--border);
+}
+
 /* ---------- 页脚 ---------- */
 
 .site-footer {
@@ -1271,6 +1356,12 @@ img {
   .post-nav {
     flex-direction: column;
     gap: 1.2rem;
+  }
+  .note-grid {
+    grid-template-columns: 1fr;
+  }
+  .note-card {
+    padding: 1rem;
   }
 }
 

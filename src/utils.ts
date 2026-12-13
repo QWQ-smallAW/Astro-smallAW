@@ -30,14 +30,25 @@ export function readingTime(text: string): string {
 }
 
 /** 聚合所有标签 -> { tag: 文章数 }，按数量降序 */
-export function collectTags(posts: CollectionEntry<'blog'>[]): Map<string, number> {
+export function collectTags(entries: { data: { tags: string[] } }[]): Map<string, number> {
   const map = new Map<string, number>();
-  for (const p of posts) {
+  for (const p of entries) {
     for (const t of p.data.tags) {
       map.set(t, (map.get(t) ?? 0) + 1);
     }
   }
   return new Map([...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
+}
+
+/** 合并多组标签计数（文章 + 便签），按数量降序 */
+export function mergeTagCounts(...maps: Map<string, number>[]): Map<string, number> {
+  const merged = new Map<string, number>();
+  for (const map of maps) {
+    for (const [tag, count] of map) {
+      merged.set(tag, (merged.get(tag) ?? 0) + count);
+    }
+  }
+  return new Map([...merged.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
 }
 
 /** 标签 slug 化：中文保留，空格转连字符 */

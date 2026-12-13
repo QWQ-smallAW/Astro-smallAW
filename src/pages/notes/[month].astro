@@ -1,0 +1,99 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, tagSlug, withBase } from '../../utils';
+import { monthsWithCurrent } from '../../notes';
+import { SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const months = monthsWithCurrent(await getCollection('notes'));
+  return months.map((month, i) => ({
+    params: { month: month.key },
+    props: {
+      month,
+      newer: months[i - 1]
+        ? { key: months[i - 1].key, label: months[i - 1].label }
+        : undefined,
+      older: months[i + 1]
+        ? { key: months[i + 1].key, label: months[i + 1].label }
+        : undefined,
+    },
+  }));
+}
+
+const { month, newer, older } = Astro.props;
+const rendered = await Promise.all(
+  month.notes.map(async (note) => ({ note, Content: (await render(note)).Content }))
+);
+---
+
+<BaseLayout
+  title={`${month.label}便签`}
+  description={`${month.label}的月便签，共 ${month.count} 条。`}
+>
+  <section class="hero" style="padding-bottom: 0;">
+    <p class="prompt-line">
+      <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
+      <span class="cmd">ls ./notes/{month.key}/</span>
+    </p>
+    <h1>
+      <span class="dim">~/notes/</span>{month.label}<span class="cursor" aria-hidden="true"></span>
+    </h1>
+    <p>
+      {month.count} 条便签
+      {month.tags.length > 0 && <> · {month.tags.map((tag) => `#${tag.name}`).join(' ')}</>}
+    </p>
+  </section>
+
+  {month.count === 0 ? (
+    <p class="search-empty" style="margin-top: 1.5rem;">
+      这个月还没有便签。等一条值得记下来的小事，再回来写。
+    </p>
+  ) : (
+    <div class="note-grid">
+      {rendered.map(({ note, Content }) => (
+        <article
+          id={note.id}
+          class:list={['note-card', 'reveal', note.data.size === 'full' && 'note-card--full']}
+          aria-label={note.data.title ?? `${formatDate(note.data.date)} 的便签`}
+        >
+          <header class="note-head">
+            {note.data.title && <h2>{note.data.title}</h2>}
+            <div class="note-meta">
+              <time datetime={formatDate(note.data.date)}>{formatDate(note.data.date)}</time>
+              {note.data.tags.map((tag) => (
+                <a class="note-tag" href={withBase(`/tags/${tagSlug(tag)}/`)}>#{tag}</a>
+              ))}
+            </div>
+          </header>
+          <div class="prose note-prose"><Content /></div>
+        </article>
+      ))}
+    </div>
+  )}
+
+  {(older || newer) && (
+    <nav class="post-nav" aria-label="月便签导航">
+      <div>
+        {older && (
+          <a href={withBase(`/notes/${older.key}/`)}>
+            <span class="label">&lt;- 更早</span>
+            {older.label}
+          </a>
+        )}
+      </div>
+      <div style="text-align: right;">
+        {newer && (
+          <a href={withBase(`/notes/${newer.key}/`)}>
+            <span class="label">更新 -&gt;</span>
+            {newer.label}
+          </a>
+        )}
+      </div>
+    </nav>
+  )}
+
+  <p class="back-home">
+    <a href={withBase('/notes/')}>$ ls ./notes --all</a>
+  </p>
+</BaseLayout>

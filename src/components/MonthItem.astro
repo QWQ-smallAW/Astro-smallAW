@@ -1,0 +1,30 @@
+---
+import type { MonthGroup } from '../notes';
+import { tagSlug, withBase } from '../utils';
+
+interface Props {
+  month: MonthGroup;
+  current?: boolean;
+}
+
+const { month, current = false } = Astro.props;
+---
+
+<li class:list={['post-item', 'month-item', 'reveal', { current }]}>
+  <div class="meta">
+    <span class="date">{month.key}</span>
+    <span>· {month.count} 条</span>
+    {current && <span class="month-badge">本月</span>}
+  </div>
+  <h2>
+    <a href={withBase(`/notes/${month.key}/`)}>{month.label}便签</a>
+  </h2>
+  <p class="desc">{month.excerpt}</p>
+  {month.tags.length > 0 && (
+    <div class="tag-row">
+      {month.tags.map((tag) => (
+        <a class="tag" href={withBase(`/tags/${tagSlug(tag.name)}/`)}>{tag.name}</a>
+      ))}
+    </div>
+  )}
+</li>

@@ -2,35 +2,64 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostItem from '../../components/PostItem.astro';
-import { sortPosts, collectTags, tagSlug } from '../../utils';
+import { sortPosts, collectTags, mergeTagCounts, tagSlug, formatDate, withBase } from '../../utils';
+import { monthKey, monthLabel, noteText, sortNotes } from '../../notes';
 import { SITE } from '../../site.config';
 
 export async function getStaticPaths() {
   const posts = sortPosts(await getCollection('blog'));
-  const tags = collectTags(posts);
+  const notes = sortNotes(await getCollection('notes'));
+  const tags = mergeTagCounts(collectTags(posts), collectTags(notes));
   return [...tags.keys()].map((tag) => ({
     params: { tag: tagSlug(tag) },
     props: {
       tag,
       posts: posts.filter((p) => p.data.tags.includes(tag)),
+      notes: notes.filter((n) => n.data.tags.includes(tag)),
     },
   }));
 }
 
-const { tag, posts } = Astro.props;
+const { tag, posts, notes } = Astro.props;
 ---
 
-<BaseLayout title={`#${tag}`} description={`标签「${tag}」下的所有文章`}>
+<BaseLayout title={`#${tag}`} description={`标签「${tag}」下的文章与便签`}>
   <section class="hero" style="padding-bottom: 0;">
     <p class="prompt-line">
       <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
-      <span class="cmd">grep -r "#{tag}" ./posts</span>
+      <span class="cmd">grep -rl "#{tag}" ./posts ./notes</span>
     </p>
     <h1><span class="ok">#</span>{tag}<span class="cursor" aria-hidden="true"></span></h1>
   </section>
 
-  <div class="section-head">$ ls ./posts | wc -l → {posts.length}</div>
-  <ul class="post-list">
-    {posts.map((post) => <PostItem post={post} />)}
-  </ul>
+  {posts.length > 0 && (
+    <>
+      <div class="section-head">$ grep -rl "#{tag}" ./posts → {posts.length}</div>
+      <ul class="post-list">
+        {posts.map((post) => <PostItem post={post} />)}
+      </ul>
+    </>
+  )}
+
+  {notes.length > 0 && (
+    <>
+      <div class="section-head">$ grep -rl "#{tag}" ./notes → {notes.length}</div>
+      <ul class="post-list">
+        {notes.map((note) => (
+          <li class="post-item reveal">
+            <div class="meta">
+              <span class="date">{formatDate(note.data.date)}</span>
+              <span>{monthLabel(monthKey(note.data.date))}</span>
+            </div>
+            <h2>
+              <a href={withBase(`/notes/${monthKey(note.data.date)}/#${note.id}`)}>
+                {note.data.title ?? `便签 · ${formatDate(note.data.date)}`}
+              </a>
+            </h2>
+            <p class="desc">{noteText(note) || '一条带图片的便签。'}</p>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
 </BaseLayout>

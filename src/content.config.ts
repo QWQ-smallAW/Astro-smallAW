@@ -14,4 +14,17 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+const notes = defineCollection({
+  // 一条便签一个文件夹：content/notes/<slug>/index.md，图片放同文件夹
+  loader: glob({ pattern: '**/index.md', base: './content/notes' }),
+  schema: z.object({
+    date: z.coerce.date(),
+    title: z.string().optional(),
+    tags: z.array(z.string()).default(['日常']),
+    draft: z.boolean().default(false),
+    size: z.enum(['half', 'full']).default('half'), // half=半宽，full=整行
+    order: z.number().default(0), // 同一天内的排序微调，越小越靠前
+  }),
+});
+
+export const collections = { blog, notes };
