@@ -12,12 +12,11 @@ const { month, current = false } = Astro.props;
 
 <li class:list={['post-item', 'month-item', 'reveal', { current }]}>
   <div class="meta">
-    <span class="date">{month.key}</span>
-    <span>· {month.count} 条</span>
     {current && <span class="month-badge">本月</span>}
+    <span>{month.count} 条便签</span>
   </div>
   <h2>
-    <a href={withBase(`/notes/${month.key}/`)}>{month.label}便签</a>
+    <a href={withBase(`/notes/${month.key}/`)}>{month.label}</a>
   </h2>
   <p class="desc">{month.excerpt}</p>
   {month.tags.length > 0 && (

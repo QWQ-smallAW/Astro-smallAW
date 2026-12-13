@@ -4,7 +4,6 @@ import SidebarToc from '../components/SidebarToc.astro';
 import Comments from '../components/Comments.astro';
 import type { CollectionEntry } from 'astro:content';
 import { formatDate, readingTime, withBase, tagSlug } from '../utils';
-import { SITE } from '../site.config';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -28,10 +27,7 @@ const isStale = Date.now() - lastMod.getTime() > STALE_MS;
   </Fragment>
   <article>
     <header class="article-header">
-      <p class="prompt-line">
-        <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
-        <span class="cmd">cat posts/{post.id}.md</span>
-      </p>
+      <a class="breadcrumb" href={withBase('/archive/')}>← 文章归档</a>
       <h1>{title}</h1>
       <div class="article-meta">
         <span class="date">{formatDate(date)}</span>
@@ -40,7 +36,6 @@ const isStale = Date.now() - lastMod.getTime() > STALE_MS;
         )}
         <span>·</span>
         <span>{readingTime(post.body ?? '')}</span>
-        {tags.length > 0 && <span>·</span>}
       </div>
       {tags.length > 0 && (
         <div class="tag-row">
@@ -68,7 +63,7 @@ const isStale = Date.now() - lastMod.getTime() > STALE_MS;
       <div>
         {prev && (
           <a href={withBase(`/posts/${prev.slug}/`)}>
-            <span class="label">&lt;- prev</span>
+            <span class="label">← 上一篇</span>
             {prev.title}
           </a>
         )}
@@ -76,7 +71,7 @@ const isStale = Date.now() - lastMod.getTime() > STALE_MS;
       <div style="text-align: right;">
         {next && (
           <a href={withBase(`/posts/${next.slug}/`)}>
-            <span class="label">next -&gt;</span>
+            <span class="label">下一篇 →</span>
             {next.title}
           </a>
         )}
@@ -86,7 +81,7 @@ const isStale = Date.now() - lastMod.getTime() > STALE_MS;
     <Comments />
 
     <p class="back-home">
-      <a href={withBase('/')}>$ cd ~</a>
+      <a href={withBase('/')}>← 返回首页</a>
     </p>
   </article>
 </BaseLayout>

@@ -42,11 +42,11 @@ content/notes/**/index.md
 
 | URL | 文件 | 说明 |
 |---|---|---|
-| `/` | `src/pages/index.astro` | Hero + 当前月便签卡 + 最新 10 篇文章 |
+| `/` | `src/pages/index.astro` | 昼夜湖景刊头、当前月便签入口、最新 10 篇文章 |
 | `/posts/<slug>/` | `src/pages/posts/[...slug].astro` | 文章详情；上一篇/下一篇 |
 | `/notes/` | `src/pages/notes/index.astro` | 月便签总览（按月份倒序） |
 | `/notes/<YYYY-MM>/` | `src/pages/notes/[month].astro` | 单月便签块状排版 |
-| `/tags/` | `src/pages/tags/index.astro` | 标签云，文章 + 便签计数 |
+| `/tags/` | `src/pages/tags/index.astro` | 标签索引，文章 + 便签计数 |
 | `/tags/<tag>/` | `src/pages/tags/[tag].astro` | 标签详情，文章与便签分组展示 |
 | `/archive/` | `src/pages/archive.astro` | 文章按年份归档（不含便签） |
 | `/about/` | `src/pages/about.astro` | 关于页 |
@@ -95,14 +95,14 @@ content/notes/**/index.md
 
 - `<head>`：meta、favicon、RSS、标题、首帧主题脚本、`<ClientRouter />`。
 - 顶栏：logo、居中导航（首页/归档/便签/标签/关于）、搜索按钮、主题切换。
-- 双栏：左侧 sticky 侧栏（`Profile` + `slot name="sidebar"`），右侧 `<slot />`。
+- 首页通过 `slot name="banner"` 显示全宽刊头。双栏左侧为 sticky 作者栏（`Profile` + `slot name="sidebar"`），右侧为 `<slot />`。首页把本月便签放在作者栏，窄屏时移至文章列表上方。
 - 全局挂载：`SearchModal`、`Lightbox`、`TerminalShell`、`Particles`、toast、`CodeCopy`。
 - 页脚：版权、CC BY-SA 4.0、RSS、源码、萌 ICP 备。
 - 全局脚本：主题切换、滚动渐入、粉色风暴事件。
 
 ### PostLayout (`src/layouts/PostLayout.astro`)
 
-- 文章头：提示符、标题、日期/更新日期、阅读时长、标签。
+- 文章头：归档链接、标题、日期/更新日期、阅读时长、标签。
 - 过时提示：`updated ?? date` 距构建时间 > 7 天。
 - 正文：`<slot />`，外层 `.prose`。
 - 侧栏：`SidebarToc` 通过 `Fragment slot="sidebar"` 注入。
@@ -120,8 +120,8 @@ content/notes/**/index.md
 
 | 组件 | 职责 | 客户端行为 / 注意 |
 |---|---|---|
-| `PostItem.astro` | 文章列表项 | 纯展示 |
-| `MonthItem.astro` | 首页/总览的月份卡 | 当前月加 `.current` 与「本月」徽标 |
+| `PostItem.astro` | 首页和标签详情的文章列表项 | 标题链接到文章，标签链接到标签详情 |
+| `MonthItem.astro` | 便签总览的月份条目 | 当前月标注「本月」 |
 | `Profile.astro` | 侧栏资料卡 | 「千万别点」按钮派发 `pink-storm` 事件 |
 | `SidebarToc.astro` | 文章目录 | 滚动 spy 高亮；`astro:page-load` 重初始化 |
 | `SearchModal.astro` | 全屏搜索浮层 | 惰性 import `pagefind/pagefind.js`；Ctrl/⌘+K、Esc、↑↓、防抖 |
@@ -147,8 +147,8 @@ content/notes/**/index.md
 `src/styles/global.css` 是唯一全局样式文件。
 
 - 设计 token：`:root`（深色默认）+ `[data-theme='light']`。
-- 容器：`--container: 46rem`，`--container-wide: 72rem`，`--header-h: 3.5rem`。
-- 断点：`880px`（侧栏折叠为顶部卡）、`640px`（导航紧凑、便签单列、文章导航纵向）。
+- 容器：顶栏、刊头文字、双栏和页脚共用 `.container`。`--container-wide` 默认 `70rem`，窄屏使用 `--container: 46rem`。
+- 断点：`880px`（作者栏折叠为顶部横排）、`640px`（导航紧凑、刊头换手机图、便签单列、文章导航纵向）。顶栏高从 `4rem` 缩至 `3.5rem`。
 - Shiki：亮色内联样式 + `--shiki-dark` 变量；暗色必须用：
   `[data-theme='dark'] .astro-code span { color: var(--shiki-dark) !important }`。
 - 动效统一走 `var(--ease)`；`prefers-reduced-motion` 下禁用/降级。

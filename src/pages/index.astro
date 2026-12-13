@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostItem from '../components/PostItem.astro';
-import MonthItem from '../components/MonthItem.astro';
 import { sortPosts, withBase } from '../utils';
 import { currentMonthKey, emptyMonth, monthsWithCurrent } from '../notes';
 import { SITE } from '../site.config';
@@ -13,30 +12,39 @@ const currentMonth = monthsWithCurrent(await getCollection('notes')).find((m) =>
 ---
 
 <BaseLayout>
-  <section class="hero">
-    <p class="prompt-line">
-      <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
-      <span class="cmd">whoami</span>
-    </p>
-    <h1>
-      <span class="dim">~/</span>{SITE.title} <span class="ok">— {SITE.subtitle}</span><span class="cursor" aria-hidden="true"></span>
-    </h1>
-    <p>{SITE.description}</p>
+  <section
+    slot="banner"
+    class="masthead"
+    style={{
+      '--day': `url('${withBase('/lake-day.png')}')`,
+      '--night': `url('${withBase('/lake-night.png')}')`,
+      '--day-mobile': `url('${withBase('/lake-day-mobile.png')}')`,
+      '--night-mobile': `url('${withBase('/lake-night-mobile.png')}')`,
+    }}
+  >
+    <div class="container">
+      <h1>{SITE.title}<span class="cursor" aria-hidden="true"></span></h1>
+      <p>{SITE.description}</p>
+    </div>
   </section>
 
-  <div class="section-head">$ ls ./notes/{currentMonth.key}</div>
-  <ul class="post-list">
-    <MonthItem month={currentMonth} current />
-  </ul>
-  <p class="back-home">
-    <a href={withBase('/notes/')}>$ ls ./notes --all</a>
-  </p>
+  <section class="month-preview" slot="sidebar">
+    <h2>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M2 3h3V1h2v2h6V1h2v2h3v15H2zM4 8v8h12V8zM6 10h3v2H6zm5 0h3v2h-3z" />
+      </svg>
+      <a href={withBase(`/notes/${currentMonth.key}/`)}>本月便签</a>
+      <span>{currentMonth.count} 条</span>
+    </h2>
+    <p>{currentMonth.excerpt}</p>
+    <a href={withBase('/notes/')}>全部便签 →</a>
+  </section>
 
-  <div class="section-head">$ ls ./posts</div>
+  <div class="feed-heading">
+    <h2><span aria-hidden="true">&gt;_</span> 最新文章</h2>
+    <a href={withBase('/archive/')}>全部归档 →</a>
+  </div>
   <ul class="post-list">
     {posts.map((post) => <PostItem post={post} />)}
   </ul>
-  <p class="back-home">
-    <a href={withBase('/archive/')}>$ ls ./archive --all</a>
-  </p>
 </BaseLayout>

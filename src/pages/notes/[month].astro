@@ -4,7 +4,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Comments from '../../components/Comments.astro';
 import { formatDate, tagSlug, withBase } from '../../utils';
 import { monthsWithCurrent } from '../../notes';
-import { SITE } from '../../site.config';
 
 export async function getStaticPaths() {
   const months = monthsWithCurrent(await getCollection('notes'));
@@ -32,14 +31,9 @@ const rendered = await Promise.all(
   title={`${month.label}便签`}
   description={`${month.label}的月便签，共 ${month.count} 条。`}
 >
-  <section class="hero" style="padding-bottom: 0;">
-    <p class="prompt-line">
-      <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
-      <span class="cmd">ls ./notes/{month.key}/</span>
-    </p>
-    <h1>
-      <span class="dim">~/notes/</span>{month.label}<span class="cursor" aria-hidden="true"></span>
-    </h1>
+  <section class="hero">
+    <a class="breadcrumb" href={withBase('/notes/')}>← 全部便签</a>
+    <h1>{month.label}</h1>
     <p>
       {month.count} 条便签
       {month.tags.length > 0 && <> · {month.tags.map((tag) => `#${tag.name}`).join(' ')}</>}
@@ -47,9 +41,7 @@ const rendered = await Promise.all(
   </section>
 
   {month.count === 0 ? (
-    <p class="search-empty" style="margin-top: 1.5rem;">
-      这个月还没有便签。等一条值得记下来的小事，再回来写。
-    </p>
+    <p class="search-empty">这个月还没有便签。</p>
   ) : (
     <div class="note-grid">
       {rendered.map(({ note, Content }) => (
@@ -78,7 +70,7 @@ const rendered = await Promise.all(
       <div>
         {older && (
           <a href={withBase(`/notes/${older.key}/`)}>
-            <span class="label">&lt;- 更早</span>
+            <span class="label">← 更早</span>
             {older.label}
           </a>
         )}
@@ -86,7 +78,7 @@ const rendered = await Promise.all(
       <div style="text-align: right;">
         {newer && (
           <a href={withBase(`/notes/${newer.key}/`)}>
-            <span class="label">更新 -&gt;</span>
+            <span class="label">更新 →</span>
             {newer.label}
           </a>
         )}
@@ -97,6 +89,6 @@ const rendered = await Promise.all(
   {month.count > 0 && <Comments />}
 
   <p class="back-home">
-    <a href={withBase('/notes/')}>$ ls ./notes --all</a>
+    <a href={withBase('/notes/')}>← 全部便签</a>
   </p>
 </BaseLayout>

@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { sortPosts, formatDate, withBase } from '../utils';
-import { SITE } from '../site.config';
 
 const posts = sortPosts(await getCollection('blog'));
 const byYear = new Map<number, typeof posts>();
@@ -14,15 +13,12 @@ for (const p of posts) {
 ---
 
 <BaseLayout title="归档" description="全部文章按年份归档">
-  <section class="hero" style="padding-bottom: 0;">
-    <p class="prompt-line">
-      <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
-      <span class="cmd">ls -lt ./posts --recursive</span>
-    </p>
-    <h1>归档<span class="cursor" aria-hidden="true"></span></h1>
+  <section class="hero">
+    <h1>文章归档</h1>
+    <p>共 {posts.length} 篇</p>
   </section>
 
-  {posts.length === 0 && <p class="search-empty">（还没有文章，去 content/blog 里写一篇吧）</p>}
+  {posts.length === 0 && <p class="search-empty">还没有文章。</p>}
 
   {[...byYear.entries()].map(([year, list]) => (
     <section class="archive-group reveal">

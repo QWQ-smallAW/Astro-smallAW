@@ -3,24 +3,18 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MonthItem from '../../components/MonthItem.astro';
 import { currentMonthKey, monthsWithCurrent } from '../../notes';
-import { SITE } from '../../site.config';
 
 const months = monthsWithCurrent(await getCollection('notes'));
 const current = currentMonthKey();
 const total = months.reduce((sum, month) => sum + month.count, 0);
 ---
 
-<BaseLayout title="月便签" description="按月份收起的日常片段，每一条都是一小块生活。">
-  <section class="hero" style="padding-bottom: 0;">
-    <p class="prompt-line">
-      <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
-      <span class="cmd">ls ./notes --months</span>
-    </p>
-    <h1>月便签<span class="cursor" aria-hidden="true"></span></h1>
-    <p>{total} 条便签 · 像翻 QQ 空间一样，按月看那些零碎却想留下来的瞬间。</p>
+<BaseLayout title="月便签" description="按月浏览日常便签。">
+  <section class="hero">
+    <h1>月便签</h1>
+    <p>共 {total} 条</p>
   </section>
 
-  <div class="section-head">$ ls ./notes -lt</div>
   <ul class="post-list">
     {months.map((month) => <MonthItem month={month} current={month.key === current} />)}
   </ul>

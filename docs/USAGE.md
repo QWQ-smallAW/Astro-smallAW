@@ -31,11 +31,11 @@ npm run preview  # 预览构建产物（搜索功能只有在构建后可用）
 
 ```ts
 export const SITE = {
-  title: 'term.log',                    // 站点名：出现在左上角 logo、浏览器标题、RSS
-  subtitle: '记录、折腾、思考',          // 副标题：首页 h1 旁的一行字
-  author: 'Your Name',                  // 作者名：侧栏资料卡、页脚版权
-  signature: '把折腾变成文字，把文字变成沉淀。',  // 签名：侧栏头像下方
-  description: '一个终端风格的个人博客…', // 站点描述：SEO meta 与 RSS
+  title: 'term.log',                    // 站点名：首页刊头、浏览器标题、RSS
+  subtitle: '记录、折腾、思考',          // 副标题：首页浏览器标签页标题
+  author: 'Your Name',                  // 作者名：顶栏、作者栏、页脚版权
+  signature: '把折腾变成文字，把文字变成沉淀。',  // 头像下方的手写签名
+  description: '一个终端风格的个人博客…', // 首页刊头介绍、SEO meta 与 RSS
   repo: 'https://github.com/yourname/your-repo', // 仓库地址：页脚 source 链接
   postDir: 'content/blog',
 };
@@ -57,19 +57,19 @@ export const TWIKOO_ENVID = '';        // 评论后端地址，留空 = 不显�
 当前头像 `public/avatar.jpg`。换成自己的照片或图片：
 
 1. 用同名新图覆盖 `public/avatar.jpg`（建议 160×160 以上、正方形；用其他文件名则同步改 `Profile.astro` 的引用）
-2. 打开 `src/components/Profile.astro`，把第 12 行改为：
+2. 若改用 PNG，在 `src/components/Profile.astro` 中修改头像路径，例如：
    ```html
-   <img class="avatar" src={withBase('/avatar.png')} alt="作者头像" width="72" height="72" />
+   <img class="avatar" src={withBase('/avatar.png')} alt="作者头像" width="96" height="96" />
    ```
 
-侧栏会自动做圆角与边框处理，无需改样式。
+头像会裁成圆形，点击可打开关于页。
 
 ### 2.2 修改站内文字提示
 
-页面上的终端风提示语（`smallAW@blog:~$ whoami` 等，用户名取自 `src/site.config.ts` 的 `SITE.author`）分布在这些文件里，搜关键词即可改：
+首页站名和介绍取自 `SITE.title` 与 `SITE.description`。其他文案按位置修改：
 
-- 首页问候语：`src/pages/index.astro`
-- 各页面标题提示符：`tags/`、`archive.astro`、`about.astro`、`404.astro`、`PostLayout.astro`
+- 首页文章和本月便签入口：`src/pages/index.astro`
+- 各页面标题：`src/pages/` 下对应页面；文章页标题来自文章 frontmatter
 - 评论区标题：`src/components/Comments.astro`
 
 ---
@@ -198,7 +198,7 @@ draft: false
   命令：`help` / `neofetch` / `whoami` / `ls` / `cat <slug>`（看文章）/ `grep <关键词>`（复用 Pagefind 索引，输出「文章名: 匹配行」）/ `tree`（按年份画文章树）、`tree tags`（按标签）/ `history`（`history -c` 清空）/ `waifu` / `particles on|off` / `sudo`。
   交互：`Tab` 补全命令 / 文章 slug / 标签（参数位），`↑` `↓` 翻历史，历史存 `localStorage`（`tshell-history`），刷新不丢。文章索引由构建期路由 `src/pages/posts.json.ts` 生成。
 - **季节粒子**：3-5 月飘樱花、11-1 月飘雪（自动按月份切换），尊重系统"减少动态效果"设置
-- **「千万别点」按钮**：左侧个人信息卡右下角的小按钮——按钮上写着别点，点了会触发 5 秒粉色风暴（页面主题变粉），后果自负
+- **「千万别点」按钮**：在作者社交链接下方，点击触发 5 秒粉色风暴。
 - 页脚的「萌ICP备xxxx号」是二次元博客圈的趣味传统，指向 [moe.icu](https://moe.icu/)，不是真备案；编号在 `src/layouts/BaseLayout.astro` 的 `moe-line` 处修改
 
 ---
@@ -231,7 +231,7 @@ draft: false
 
 ### 7.1 配色
 
-所有颜色集中在 `src/styles/global.css` 顶部：
+主题色集中在 `src/styles/global.css` 顶部：
 
 - `:root { ... }` —— 深色主题（默认）
 - `[data-theme='light'] { ... }` —— 浅色主题
@@ -245,11 +245,11 @@ draft: false
 | `--accent` | 强调色（链接、当前页、光标） |
 | `--cyan` / `--amber` / `--red` | 少量点缀色 |
 
-改一组变量，明暗两套主题会一起变。**注意**：`--shiki-dark` 相关的代码高亮切换规则不要动（见 7.3）。
+明暗主题分别修改对应变量。首页湖景跟随主题切换，桌面图是 `public/lake-day.png` 和 `public/lake-night.png`，手机图为同名的 `-mobile.png`。更换时建议沿用原图比例。**注意**：`--shiki-dark` 相关的代码高亮切换规则不要动（见 7.3）。
 
 ### 7.2 字体
 
-`--font-mono`（等宽，用于标题/导航/代码）和 `--font-sans`（正文）在 `global.css` 顶部，默认使用系统字体栈，无网络请求。想用 Google Fonts 自行在 `BaseLayout.astro` 的 `<head>` 加 link 即可。
+`--font-mono`（等宽，用于站名、日期、代码）和 `--font-sans`（导航和正文）在 `global.css` 顶部，默认使用系统字体栈。作者签名使用随站点打包的 Caveat。
 
 ### 7.3 不要动的两处（防复发提示）
 

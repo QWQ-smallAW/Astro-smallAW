@@ -3,8 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostItem from '../../components/PostItem.astro';
 import { sortPosts, collectTags, mergeTagCounts, tagSlug, formatDate, withBase } from '../../utils';
-import { monthKey, monthLabel, noteText, sortNotes } from '../../notes';
-import { SITE } from '../../site.config';
+import { monthKey, noteText, sortNotes } from '../../notes';
 
 export async function getStaticPaths() {
   const posts = sortPosts(await getCollection('blog'));
@@ -24,17 +23,14 @@ const { tag, posts, notes } = Astro.props;
 ---
 
 <BaseLayout title={`#${tag}`} description={`标签「${tag}」下的文章与便签`}>
-  <section class="hero" style="padding-bottom: 0;">
-    <p class="prompt-line">
-      <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
-      <span class="cmd">grep -rl "#{tag}" ./posts ./notes</span>
-    </p>
-    <h1><span class="ok">#</span>{tag}<span class="cursor" aria-hidden="true"></span></h1>
+  <section class="hero">
+    <a class="breadcrumb" href={withBase('/tags/')}>← 全部标签</a>
+    <h1>#{tag}</h1>
   </section>
 
   {posts.length > 0 && (
     <>
-      <div class="section-head">$ grep -rl "#{tag}" ./posts → {posts.length}</div>
+      <div class="section-head">文章 · {posts.length}</div>
       <ul class="post-list">
         {posts.map((post) => <PostItem post={post} />)}
       </ul>
@@ -43,20 +39,17 @@ const { tag, posts, notes } = Astro.props;
 
   {notes.length > 0 && (
     <>
-      <div class="section-head">$ grep -rl "#{tag}" ./notes → {notes.length}</div>
+      <div class="section-head">便签 · {notes.length}</div>
       <ul class="post-list">
         {notes.map((note) => (
           <li class="post-item reveal">
-            <div class="meta">
-              <span class="date">{formatDate(note.data.date)}</span>
-              <span>{monthLabel(monthKey(note.data.date))}</span>
-            </div>
             <h2>
               <a href={withBase(`/notes/${monthKey(note.data.date)}/#${note.id}`)}>
                 {note.data.title ?? `便签 · ${formatDate(note.data.date)}`}
               </a>
             </h2>
             <p class="desc">{noteText(note) || '一条带图片的便签。'}</p>
+            <div class="meta"><time datetime={formatDate(note.data.date)}>{formatDate(note.data.date)}</time></div>
           </li>
         ))}
       </ul>

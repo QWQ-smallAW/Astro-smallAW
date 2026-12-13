@@ -3,23 +3,18 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { collectTags, mergeTagCounts, sortPosts, tagSlug, withBase } from '../../utils';
 import { sortNotes } from '../../notes';
-import { SITE } from '../../site.config';
 
 const posts = sortPosts(await getCollection('blog'));
 const notes = sortNotes(await getCollection('notes'));
 const tags = [...mergeTagCounts(collectTags(posts), collectTags(notes)).entries()];
 ---
 
-<BaseLayout title="标签" description="按标签浏览文章">
-  <section class="hero" style="padding-bottom: 0;">
-    <p class="prompt-line">
-      <span class="user">{SITE.author}@blog</span><span class="punct">:~$</span>
-      <span class="cmd">ls ./tags --group</span>
-    </p>
-    <h1>标签<span class="cursor" aria-hidden="true"></span></h1>
+<BaseLayout title="标签" description="按标签浏览文章和便签">
+  <section class="hero">
+    <h1>标签</h1>
+    <p>{posts.length} 篇文章 · {notes.length} 条便签</p>
   </section>
 
-  <div class="section-head">$ grep -c tag</div>
   <div class="tag-cloud reveal">
     {tags.map(([tag, count]) => (
       <a class="tag" href={withBase(`/tags/${tagSlug(tag)}/`)}>

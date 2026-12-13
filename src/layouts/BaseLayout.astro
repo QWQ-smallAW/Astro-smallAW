@@ -49,8 +49,8 @@ const isActive = (path: string) =>
     <header class="site-header">
       <div class="container">
         <a class="site-logo" href={withBase('/')}>
-          <span class="prompt-char">$</span>
-          <span class="path">~/{SITE.title}</span>
+          <span class="prompt-char" title="打开迷你终端">$</span>
+          <span class="path">{SITE.author}</span>
         </a>
         <nav class="site-nav" aria-label="主导航">
           <a href={withBase('/')} aria-current={isActive('/') ? 'true' : undefined}>首页</a>
@@ -61,16 +61,26 @@ const isActive = (path: string) =>
         </nav>
         <div class="header-actions">
           <button class="icon-btn" id="search-open" type="button" aria-label="站内搜索（Ctrl+K）" title="搜索（Ctrl+K）">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="7"></circle>
               <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
             </svg>
+            <kbd aria-hidden="true">Ctrl K</kbd>
           </button>
-          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换主题">dark</button>
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换主题">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path class="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z" />
+              <g class="sun">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+              </g>
+            </svg>
+          </button>
         </div>
       </div>
     </header>
 
+    <slot name="banner" />
     <div class="layout container">
       <aside class="sidebar">
         <Profile />
@@ -114,7 +124,7 @@ const isActive = (path: string) =>
       const applyLabel = () => {
         const btn = document.getElementById('theme-toggle');
         const cur = document.documentElement.dataset.theme;
-        if (btn) btn.textContent = cur === 'dark' ? 'light' : 'dark';
+        btn?.setAttribute('aria-label', cur === 'dark' ? '切换到浅色主题' : '切换到深色主题');
       };
       applyLabel();
 
