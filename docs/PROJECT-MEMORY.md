@@ -6,6 +6,7 @@
 
 ## 1. 当前快照（2026-12-13）
 
+- 版本：`package.json` 为 **2.0.0**（界面改版后提升）。
 - 文章：7 篇（ai-astro / apple-means-goodnight-1 / cve-2026-85046 /
   gouzaodasai / image-bed-using-github-cloudflare / noip2025qwq / vmware）。
 - 月便签：功能已实现；当前已有便签，数量与内容以 `content/notes/` 为准。
