@@ -8,4 +8,4 @@ draft: false
 
 我不是区。
 
-![S](.\1.png)
+![S](./1.png)

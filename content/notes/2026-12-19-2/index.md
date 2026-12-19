@@ -9,4 +9,4 @@ draft: false
 
 我让 Deepseek 帮我写一个 issue，它直接帮我一键提交了。逆天。
 
-![dsh](.\1.png)
+![dsh](./1.png)
