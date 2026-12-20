@@ -1,0 +1,81 @@
+---
+// 用访客浏览器本地时间同步"本月"便签:
+// - 首页:读取 notes.json,替换本月卡片的链接/条数/摘要;当月无便签时显示空卡。
+// - 便签总览:给匹配当前月的月份条目加"本月"徽标。
+// 不依赖构建日期;View Transitions 后通过 astro:page-load 重新执行。
+---
+
+<script>
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const notesHref = `${base}/notes/`;
+
+  type MonthPayload = {
+    key: string;
+    count: number;
+    excerpt: string;
+    href: string;
+  };
+
+  function localMonthKey(now = new Date()): string {
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function syncMonthBadges() {
+    const currentKey = localMonthKey();
+    document.querySelectorAll<HTMLElement>('[data-month-key]').forEach((item) => {
+      const isCurrent = item.dataset.monthKey === currentKey;
+      item.classList.toggle('current', isCurrent);
+      const badge = item.querySelector<HTMLElement>('[data-month-badge]');
+      if (badge) badge.hidden = !isCurrent;
+    });
+  }
+
+  let controller: AbortController | undefined;
+
+  async function syncHomeMonth() {
+    const section = document.querySelector<HTMLElement>('[data-home-month]');
+    if (!section) return;
+
+    const link = section.querySelector<HTMLAnchorElement>('[data-month-link]');
+    const count = section.querySelector<HTMLElement>('[data-month-count]');
+    const excerpt = section.querySelector<HTMLElement>('[data-month-excerpt]');
+    if (!link || !count || !excerpt) return;
+
+    controller?.abort();
+    const currentController = new AbortController();
+    controller = currentController;
+
+    const currentKey = localMonthKey();
+    try {
+      const res = await fetch(`${base}/notes.json`, { signal: currentController.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const months = (await res.json()) as MonthPayload[];
+      if (controller !== currentController || !section.isConnected) return;
+
+      const current = Array.isArray(months)
+        ? months.find((month) => month.key === currentKey)
+        : undefined;
+      if (current) {
+        link.href = current.href;
+        count.textContent = `${current.count} 条`;
+        excerpt.textContent = current.excerpt;
+      } else {
+        link.href = notesHref;
+        count.textContent = '0 条';
+        excerpt.textContent = '这个月还没有便签。';
+      }
+    } catch {
+      if (controller !== currentController || !section.isConnected) return;
+      link.href = notesHref;
+      count.textContent = '— 条';
+      excerpt.textContent = '暂时无法读取本月便签,请查看全部便签。';
+    }
+  }
+
+  async function sync() {
+    syncMonthBadges();
+    await syncHomeMonth();
+  }
+
+  document.addEventListener('astro:page-load', sync);
+</script>

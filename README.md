@@ -43,7 +43,7 @@ content/notes/            # 月便签：<slug>/index.md
 src/
 ├── site.config.ts        # 站名/作者/社交/评论开关
 ├── content.config.ts     # blog + notes schema
-├── notes.ts              # 月便签分组与当前月
+├── notes.ts              # 月便签分组与摘要
 ├── utils.ts              # withBase/排序/标签/阅读时长
 ├── layouts/              # BaseLayout / PostLayout
 ├── components/           # Profile/Search/Terminal/Comments/Lightbox 等
@@ -59,6 +59,7 @@ scripts/newpost.mjs       # 新建文章脚本
 - 文章：`content/blog/<slug>/index.md`，URL 为 `/posts/<slug>/`。
 - 月便签：`content/notes/<slug>/index.md`，按 `date` 归月；新便签时间精确到秒，
   旧便签只写日期仍兼容；`/notes/` 看月份，`/notes/YYYY-MM/` 看当月块状排版。
+- 首页「本月便签」按访客浏览器本地时间切换，不依赖构建日期。
 - 图片放内容同文件夹，Markdown 用相对路径；构建时自动优化。
 - `draft: true` 构建时隐藏；标签自动聚合到 `/tags/`。
 - 月便签默认标签 `日常`，可用 `size: half|full` 控制半宽/整行。

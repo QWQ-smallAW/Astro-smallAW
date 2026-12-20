@@ -3,10 +3,10 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Comments from '../../components/Comments.astro';
 import { formatNoteDate, noteDateAttr, tagSlug, withBase } from '../../utils';
-import { monthsWithCurrent } from '../../notes';
+import { groupNotesByMonth } from '../../notes';
 
 export async function getStaticPaths() {
-  const months = monthsWithCurrent(await getCollection('notes'));
+  const months = groupNotesByMonth(await getCollection('notes'));
   return months.map((month, i) => ({
     params: { month: month.key },
     props: {
@@ -40,10 +40,7 @@ const rendered = await Promise.all(
     </p>
   </section>
 
-  {month.count === 0 ? (
-    <p class="search-empty">这个月还没有便签。</p>
-  ) : (
-    <div class="note-grid">
+  <div class="note-grid">
       {rendered.map(({ note, Content }) => (
         <article
           id={note.id}
@@ -63,7 +60,6 @@ const rendered = await Promise.all(
         </article>
       ))}
     </div>
-  )}
 
   {(older || newer) && (
     <nav class="post-nav" aria-label="月便签导航">
@@ -86,7 +82,7 @@ const rendered = await Promise.all(
     </nav>
   )}
 
-  {month.count > 0 && <Comments />}
+  <Comments />
 
   <p class="back-home">
     <a href={withBase('/notes/')}>← 全部便签</a>

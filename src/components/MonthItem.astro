@@ -4,15 +4,14 @@ import { tagSlug, withBase } from '../utils';
 
 interface Props {
   month: MonthGroup;
-  current?: boolean;
 }
 
-const { month, current = false } = Astro.props;
+const { month } = Astro.props;
 ---
 
-<li class:list={['post-item', 'month-item', 'reveal', { current }]}>
+<li class="post-item month-item reveal" data-month-key={month.key}>
   <div class="meta">
-    {current && <span class="month-badge">本月</span>}
+    <span class="month-badge" data-month-badge hidden>本月</span>
     <span>{month.count} 条便签</span>
   </div>
   <h2>

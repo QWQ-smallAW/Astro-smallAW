@@ -46,7 +46,8 @@ content/notes/**/index.md
 | `/` | `src/pages/index.astro` | 昼夜湖景刊头、当前月便签入口、最新 10 篇文章 |
 | `/posts/<slug>/` | `src/pages/posts/[...slug].astro` | 文章详情；上一篇/下一篇 |
 | `/notes/` | `src/pages/notes/index.astro` | 月便签总览（按月份倒序） |
-| `/notes/<YYYY-MM>/` | `src/pages/notes/[month].astro` | 单月便签块状排版 |
+| `/notes/<YYYY-MM>/` | `src/pages/notes/[month].astro` | 单月便签块状排版（仅为有便签的月份生成） |
+| `/notes.json` | `src/pages/notes.json.ts` | 给首页“本月便签”客户端同步用的月份摘要，不是页面 |
 | `/tags/` | `src/pages/tags/index.astro` | 标签索引，文章 + 便签计数 |
 | `/tags/<tag>/` | `src/pages/tags/[tag].astro` | 标签详情，文章与便签分组展示 |
 | `/archive/` | `src/pages/archive.astro` | 文章按年份归档（不含便签） |
@@ -88,7 +89,7 @@ content/notes/**/index.md
 - `sortPosts()`：过滤 `draft`，按日期倒序。
 - `sortNotes()`：过滤 `draft`，按日期时间倒序；同一时间戳按 `order` 升序，再按 id。
 - `groupNotesByMonth()`：按 `Asia/Shanghai` 的 `YYYY-MM` 聚合，月份倒序；每月内复用 `sortNotes` 顺序。
-- `monthsWithCurrent()`：在已有月份基础上补当前月（即使当月为空）。
+- 静态月份页只由 `groupNotesByMonth()` 生成；当月没有便签时不生成空月份页，首页由客户端显示 0 条空卡。
 
 ## 5. 布局
 
@@ -96,7 +97,7 @@ content/notes/**/index.md
 
 - `<head>`：meta、favicon、RSS、标题、首帧主题脚本、`<ClientRouter />`。
 - 顶栏：logo、居中导航（首页/归档/便签/标签/关于）、搜索按钮、主题切换。
-- 首页通过 `slot name="banner"` 显示全宽刊头。双栏左侧为 sticky 作者栏（`Profile` + `slot name="sidebar"`），右侧为 `<slot />`。首页主栏先展示本月便签，再列出最新文章。
+- 首页通过 `slot name="banner"` 显示全宽刊头。双栏左侧为 sticky 作者栏（`Profile` + `slot name="sidebar"`），右侧为 `<slot />`。首页主栏先展示本月便签（`NotesCurrentSync` 读取 `notes.json` 按访客本地时间更新），再列出最新文章。
 - 全局挂载：`SearchModal`、`Lightbox`、`TerminalShell`、`Particles`、toast、`CodeCopy`、`BiliEmbed`。
 - 页脚：版权、CC BY-SA 4.0、RSS、源码、萌 ICP 备。
 - 全局脚本：主题切换、滚动渐入、粉色风暴事件。
@@ -111,18 +112,19 @@ content/notes/**/index.md
 
 ### 月便签页 (`src/pages/notes/[month].astro`)
 
-- `getStaticPaths()` 使用 `monthsWithCurrent()`，保证当前月即使为空也有入口。
-- 当月便签数 `> 0` 时，页尾渲染 `Comments`；评论线程按 `/notes/<YYYY-MM>/` 路径区分。
+- `getStaticPaths()` 使用 `groupNotesByMonth()`，只为有便签的月份生成页面。
+- 页尾渲染 `Comments`；评论线程按 `/notes/<YYYY-MM>/` 路径区分。
 - 每条便签先 `render()`，再放进 `.note-grid`。
 - 卡片使用 `.note-card`；`size: full` 加 `.note-card--full`。
-- 空月份显示空状态；有相邻月份时显示导航。
+- 有相邻月份时显示导航。
 
 ## 6. 组件
 
 | 组件 | 职责 | 客户端行为 / 注意 |
 |---|---|---|
 | `PostItem.astro` | 首页和标签详情的文章列表项 | 标题链接到文章，标签链接到标签详情 |
-| `MonthItem.astro` | 便签总览的月份条目 | 当前月标注「本月」 |
+| `MonthItem.astro` | 便签总览的月份条目 | 输出 `data-month-key`；「本月」徽标由 `NotesCurrentSync` 按访客本地时间显示 |
+| `NotesCurrentSync.astro` | 首页/便签总览的当前月同步 | `astro:page-load` 时按浏览器本地月份读取 `notes.json` 并更新卡片/徽标 |
 | `Profile.astro` | 侧栏资料卡 | 「千万别点」按钮派发 `pink-storm` 事件 |
 | `SidebarToc.astro` | 文章目录 | 滚动 spy 高亮；`astro:page-load` 重初始化 |
 | `SearchModal.astro` | 全屏搜索浮层 | 惰性 import `pagefind/pagefind.js`；Ctrl/⌘+K、Esc、↑↓、防抖 |
@@ -180,12 +182,10 @@ content/notes/**/index.md
 
 ### `src/notes.ts`
 
-- `monthKey` / `monthLabel` / `currentMonthKey`
+- `monthKey` / `monthLabel`
 - `sortNotes`
 - `noteText`：Markdown 正文压成摘要
 - `groupNotesByMonth`
-- `emptyMonth`
-- `monthsWithCurrent`
 
 ## 10. 扩展指南
 
@@ -217,7 +217,7 @@ content/notes/**/index.md
 
 ## 11. 已知限制
 
-- 月便签的“当前月”是构建时日期；跨月不会自动切换，需重新构建。
+- 首页“本月便签”依赖客户端 JS 读取 `notes.json`；当月无便签时显示空卡，不生成空月份页。
 - 首页只展示最新 10 篇文章，无分页。
 - 便签不进入 RSS、归档；它们有独立的月份入口。
 - `content/notes/` 为空时构建会提示 glob-loader warning，但成功。

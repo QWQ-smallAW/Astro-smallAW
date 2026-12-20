@@ -64,7 +64,7 @@
 - Zod schema 未使用 `.strict()`：**未声明字段会被静默丢弃**；
   必填缺失、类型错误、非法 enum 会让构建失败。
 - `draft: true` 不进入列表、标签页、RSS、静态路由；开发模式仍可预览。
-- 当前月便签按**构建时日期**计算；跨月需重新构建。
+- 当前月便签按**访客浏览器本地时间**计算；不依赖构建日期，跨月无需重新构建。
 - 便签归月/展示按 `Asia/Shanghai`；旧日期-only 便签兼容，新便签显示到秒。
 - `content/notes/` 为空时构建会提示 glob-loader warning，但构建成功。
 
@@ -83,7 +83,7 @@ content/blog/             # 文章：<slug>/index.md
 content/notes/            # 月便签：<slug>/index.md
 src/site.config.ts        # 站名/作者/社交/评论开关
 src/content.config.ts     # blog + notes schema
-src/notes.ts              # 月便签分组、摘要、当前月
+src/notes.ts              # 月便签分组、摘要
 src/utils.ts              # withBase/日期/排序/标签/阅读时长
 src/layouts/              # BaseLayout / PostLayout
 src/components/           # Profile/Search/Terminal/Comments/Lightbox 等
@@ -138,7 +138,7 @@ docs/                     # 项目文档
    或 880/640 断点时要联动检查三处。
 6. **月便签**：
    按 `date` 归月；`size: full` 跨整行；标签与文章合并聚合；
-   首页固定当前月入口，当前月按构建时日期计算。
+   首页固定当前月入口，当前月按访客浏览器本地时间计算（客户端读取 notes.json 同步）。
 7. **内容图片**：
    放内容同文件夹，Markdown 用相对路径；构建时由 Astro 优化进 `_astro/`。
 8. **Markdown 规范**：

@@ -2,10 +2,10 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MonthItem from '../../components/MonthItem.astro';
-import { currentMonthKey, monthsWithCurrent } from '../../notes';
+import NotesCurrentSync from '../../components/NotesCurrentSync.astro';
+import { groupNotesByMonth } from '../../notes';
 
-const months = monthsWithCurrent(await getCollection('notes'));
-const current = currentMonthKey();
+const months = groupNotesByMonth(await getCollection('notes'));
 const total = months.reduce((sum, month) => sum + month.count, 0);
 ---
 
@@ -16,6 +16,8 @@ const total = months.reduce((sum, month) => sum + month.count, 0);
   </section>
 
   <ul class="post-list">
-    {months.map((month) => <MonthItem month={month} current={month.key === current} />)}
+    {months.map((month) => <MonthItem month={month} />)}
   </ul>
+
+  <NotesCurrentSync />
 </BaseLayout>

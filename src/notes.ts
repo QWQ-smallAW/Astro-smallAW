@@ -24,10 +24,6 @@ export function monthLabel(key: string): string {
   return `${year} 年 ${Number(month)} 月`;
 }
 
-export function currentMonthKey(now = new Date()): string {
-  return monthKey(now);
-}
-
 /** 已发布便签：日期倒序；同一天用 order 微调 */
 export function sortNotes(notes: NoteEntry[]): NoteEntry[] {
   return notes
@@ -92,25 +88,4 @@ export function groupNotesByMonth(notes: NoteEntry[]): MonthGroup[] {
   return [...buckets.entries()]
     .sort(([a], [b]) => b.localeCompare(a))
     .map(([key, list]) => buildMonth(key, list));
-}
-
-export function emptyMonth(key: string): MonthGroup {
-  return {
-    key,
-    label: monthLabel(key),
-    notes: [],
-    count: 0,
-    excerpt: '这个月还没有便签。',
-    tags: [],
-  };
-}
-
-/** 所有有内容的月份 + 当前月（即使当月还没写，也保留入口） */
-export function monthsWithCurrent(notes: NoteEntry[]): MonthGroup[] {
-  const groups = groupNotesByMonth(notes);
-  const current = currentMonthKey();
-  if (!groups.some((group) => group.key === current)) {
-    groups.push(emptyMonth(current));
-  }
-  return groups.sort((a, b) => b.key.localeCompare(a.key));
 }
