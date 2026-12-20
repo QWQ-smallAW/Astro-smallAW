@@ -87,6 +87,7 @@ src/utils.ts              # withBase/日期/排序/标签/阅读时长
 src/layouts/              # BaseLayout / PostLayout
 src/components/           # Profile/Search/Terminal/Comments/Lightbox 等
 src/pages/                # 路由
+src/plugins/              # Markdown 渲染插件（bilibili-embed.mjs）
 src/styles/global.css     # 设计 token + 全部样式
 scripts/newpost.mjs       # 新建文章脚本
 public/                   # _headers、favicon、avatar

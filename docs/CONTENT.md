@@ -120,6 +120,28 @@ draft: false
 - 站内链接不要手写 `https://域名/...`；在页面组件中使用 `withBase()`。
 - 内容文件统一 LF（`.gitattributes` 已配置）。
 
+### 插入 Bilibili 视频
+
+文章和月便签正文都支持用单独一行标记嵌入 Bilibili 播放器：
+
+```markdown
+[[bilibili:BV1xx411c7mD]]
+```
+
+也支持指定分 P 和 av 号、完整视频链接：
+
+```markdown
+[[bilibili:BV1xx411c7mD?p=2]]
+[[bilibili:av170001]]
+[[bilibili:https://www.bilibili.com/video/BV1xx411c7mD/?p=2]]
+```
+
+- 渲染为响应式 16:9 播放器 iframe，自动适配深色/浅色背景和手机宽度。
+- 语法也可写在行内文字中，但独占一段时布局最佳；便签内容较大时建议 frontmatter 用 `size: full`。
+- 仅支持 `BV` 号、`av` 号、`bilibili.com/video/...` 链接；`b23.tv` 短链需联网解析，构建期不支持（会保留原文并给出构建警告）。
+- 代码块中的标记不会转换。
+- 语法写错或目标无法解析时构建不会失败，原文保留并在终端输出警告。
+
 ## 5. 标签
 
 - 文章：`tags: [随笔, 教程]`；便签：`tags: [日常, 摄影]`。

@@ -173,6 +173,21 @@ draft: false
 - 便签标签会和文章标签一起出现在 `/tags/`
 - 当前月按构建时的日期计算，跨月后重新构建并部署即可切换
 
+### 3.6 插入 Bilibili 视频
+
+文章和月便签正文都可以用一行特殊标记嵌入 Bilibili 视频：
+
+```markdown
+[[bilibili:BV1xx411c7mD]]
+```
+
+- 指定分 P：`[[bilibili:BV1xx411c7mD?p=2]]`
+- av 号：`[[bilibili:av170001]]`
+- 直接粘贴视频链接：`[[bilibili:https://www.bilibili.com/video/BV1xx411c7mD/?p=2]]`
+- 播放器自动适配宽度和 16:9 比例；月便签里建议用 `size: full` 跨整行显示
+- 支持 `BV` 号、`av` 号和 `bilibili.com/video/...` 链接；不支持 `b23.tv` 短链
+- 标记写错时不会让构建失败，页面会保留原文并在构建终端输出警告
+
 ---
 
 ## 4. 标签

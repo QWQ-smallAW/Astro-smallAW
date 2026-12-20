@@ -24,7 +24,7 @@ content/notes/**/index.md
         │
         ├─ getStaticPaths() 生成路由
         │
-        ├─ render() 渲染 Markdown（Shiki 双主题）
+        ├─ render() 渲染 Markdown（Shiki 双主题 + bilibili-embed 视频嵌入）
         │
         └─ astro build → dist/
                               │
@@ -37,6 +37,7 @@ content/notes/**/index.md
 2. 页面是纯静态 HTML；评论和搜索是客户端增强。
 3. `npm run dev` 不会生成 Pagefind 索引，所以搜索框在开发模式不可用。
 4. 新内容不需要注册路由：`getStaticPaths()` 从集合生成。
+5. 正文中的 `[[bilibili:...]]` 由 `src/plugins/bilibili-embed.mjs` 在构建期转为 16:9 iframe；文章与月便签共用同一 Markdown 管线。
 
 ## 3. 路由表
 
@@ -165,6 +166,12 @@ content/notes/**/index.md
 - `collectTags(entries)`：任意 `{ data: { tags } }` 的标签计数。
 - `mergeTagCounts(...maps)`：合并文章 + 便签计数，按数量倒序。
 - `tagSlug(tag)`：去空白、空格转连字符；中文保留。
+
+### `src/plugins/bilibili-embed.mjs`
+
+- 在 Sätteri hast 阶段把正文文本节点里的 `[[bilibili:目标]]` 转为 `.bili-embed` 容器 + `player.bilibili.com` iframe。
+- 支持 `BV` 号（可带 `?p=N`）、`av` 号、完整 `bilibili.com/video/...` 链接；跳过 `code`/`pre`。
+- 解析失败保留原文并输出警告，不中断构建；样式在 `global.css` 的 `.bili-embed`。
 
 ### `src/notes.ts`
 

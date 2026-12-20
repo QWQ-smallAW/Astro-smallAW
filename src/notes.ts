@@ -44,6 +44,7 @@ export function sortNotes(notes: NoteEntry[]): NoteEntry[] {
 export function noteText(note: NoteEntry, max = 110): string {
   const plain = (note.body ?? '')
     .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/\[\[bilibili:[^\]]+\]\]/gi, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/<[^>]+>/g, ' ')
