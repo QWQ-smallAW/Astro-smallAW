@@ -64,7 +64,7 @@ draft: false
 
 ```yaml
 ---
-date: 2026-12-13
+date: "2026-12-13T08:30:15+08:00"
 title: 早晨            # 可选
 tags: [日常, 摄影]     # 可选，默认 [日常]
 size: half             # half | full
@@ -75,12 +75,15 @@ draft: false
 
 | 字段 | 必填 | 类型 | 说明 |
 |---|---|---|---|
-| `date` | 是 | date | 决定归到哪个月 |
-| `title` | 否 | string | 不写时只显示日期 |
+| `date` | 是 | date / datetime | 决定归到哪个月；旧便签可只写 `YYYY-MM-DD`，新便签写 `YYYY-MM-DDTHH:mm:ss+08:00` |
+| `title` | 否 | string | 不写时只显示日期时间 |
 | `tags` | 否 | string[] | 默认 `['日常']` |
 | `size` | 否 | `half \| full` | 默认 `half`；`full` 跨整行 |
-| `order` | 否 | number | 默认 `0`；仅同一天内生效 |
+| `order` | 否 | number | 默认 `0`；同一时间戳内的微调 |
 | `draft` | 否 | boolean | 默认 `false` |
+
+- 旧便签只写日期仍兼容，页面只显示 `YYYY-MM-DD`；带时间的便签显示 `YYYY-MM-DD HH:mm:ss`（按北京时间）。
+- 月份归组与时间展示统一按 `Asia/Shanghai`，UTC 构建不会把凌晨便签分到上个月。
 
 ### 展示规则
 
@@ -179,12 +182,12 @@ npm run newpost -- "文章标题" my-post-slug
 
 ```bash
 npm run newnote -- "早晨" 2026-12-13-coffee --tags 日常,摄影
-npm run newnote -- --slug 2026-12-13-coffee --date 2026-12-13 --publish
+npm run newnote -- --slug 2026-12-13-coffee --date "2026-12-13 08:30:15" --publish
 ```
 
-- 标题可省略；省略时只显示日期，但必须用 `--slug` 指定文件夹名。
-- 默认日期今天、标签 `日常`、`size: half`、`order: 0`、`draft: true`。
-- `--date` 决定归到哪个月；`--size full` 或 `--full` 跨整行。
+- 标题可省略；省略时只显示日期时间，但必须用 `--slug` 指定文件夹名。
+- 默认当前时间（精确到秒，带本地时区）、标签 `日常`、`size: half`、`order: 0`、`draft: true`。
+- `--date` 决定归到哪个月；支持 `YYYY-MM-DD`（按当天 00:00:00 写入）或完整日期时间；`--size full` 或 `--full` 跨整行。
 - `--publish` 直接写 `draft: false`；省略则保持草稿。
 - 生成 `content/notes/<slug>/index.md`；图片放同文件夹。
 - 已有同 slug 会报错，换一个 slug。

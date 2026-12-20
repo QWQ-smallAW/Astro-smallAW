@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostItem from '../../components/PostItem.astro';
-import { sortPosts, collectTags, mergeTagCounts, tagSlug, formatDate, withBase } from '../../utils';
+import { sortPosts, collectTags, mergeTagCounts, tagSlug, formatNoteDate, noteDateAttr, withBase } from '../../utils';
 import { monthKey, noteText, sortNotes } from '../../notes';
 
 export async function getStaticPaths() {
@@ -45,11 +45,11 @@ const { tag, posts, notes } = Astro.props;
           <li class="post-item reveal">
             <h2>
               <a href={withBase(`/notes/${monthKey(note.data.date)}/#${note.id}`)}>
-                {note.data.title ?? `便签 · ${formatDate(note.data.date)}`}
+                {note.data.title ?? `便签 · ${formatNoteDate(note.data.date, note.data.hasTime)}`}
               </a>
             </h2>
             <p class="desc">{noteText(note) || '一条带图片的便签。'}</p>
-            <div class="meta"><time datetime={formatDate(note.data.date)}>{formatDate(note.data.date)}</time></div>
+            <div class="meta"><time datetime={noteDateAttr(note.data.date, note.data.hasTime)}>{formatNoteDate(note.data.date, note.data.hasTime)}</time></div>
           </li>
         ))}
       </ul>

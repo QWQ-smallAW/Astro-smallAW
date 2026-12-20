@@ -3,7 +3,8 @@
 // 用法：
 //   npm run newnote -- "标题" [slug] [选项]
 //   npm run newnote -- --slug <slug> [选项]
-//   - 标题可省略；省略时页面只显示日期，但必须用 --slug 指定文件夹名
+//   - 标题可省略；省略时页面只显示日期时间，但必须用 --slug 指定文件夹名
+//   - 新便签默认写入当前时间（精确到秒）；旧便签只有日期仍兼容
 //   - slug 规范：小写字母/数字/连字符（站内约定，图片文件名也用英文）
 
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -16,7 +17,8 @@ function printUsage() {
   npm run newnote -- --slug <slug> [选项]
 
 选项:
-  --date YYYY-MM-DD   日期，默认今天；决定便签归到哪个月
+  --date <datetime>   默认当前时间（精确到秒）；支持 YYYY-MM-DD、
+                      YYYY-MM-DDTHH:mm:ss、YYYY-MM-DD HH:mm:ss，可带 +08:00
   --tags a,b          标签，默认 日常（支持中文逗号）
   --size half|full    默认 half；full 跨整行
   --full              等价于 --size full
@@ -27,8 +29,10 @@ function printUsage() {
 
 示例:
   npm run newnote -- "早晨" 2026-12-13-coffee --tags 日常,摄影
-  npm run newnote -- --slug 2026-12-13-coffee --date 2026-12-13 --publish
+  npm run newnote -- --slug 2026-12-13-coffee --date "2026-12-13 08:30:00" --publish
   npm run newnote -- "周末" weekend --size full
+
+只写日期时按当天 00:00:00 写入；新便签建议直接使用默认当前时间。
 `);
 }
 
@@ -47,26 +51,67 @@ function slugify(s) {
     .replace(/^-|-$/g, '');
 }
 
-function localDate() {
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+const pad = (n) => String(n).padStart(2, '0');
+
+function localOffset(date = new Date()) {
+  const minutes = -date.getTimezoneOffset();
+  const sign = minutes >= 0 ? '+' : '-';
+  const abs = Math.abs(minutes);
+  return `${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
 }
 
-function isValidDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return false;
+function localDateTime(now = new Date()) {
+  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  return `${date}T${time}${localOffset(now)}`;
+}
 
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
+function calendarDateValid(year, month, day) {
   const date = new Date(Date.UTC(year, month - 1, day));
-
   return (
     date.getUTCFullYear() === year &&
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day
   );
+}
+
+/** 接受 YYYY-MM-DD 或带时间的写法，统一规范为带秒和时区的 ISO 字符串 */
+function normalizeDateInput(value) {
+  const match =
+    /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?(?:(Z)|([+-])(\d{2}):?(\d{2}))?$/.exec(
+      value.trim()
+    );
+  if (!match) return null;
+
+  const [, ys, ms, ds, hs, mins, ss, zulu, sign, tzH, tzM] = match;
+  const year = Number(ys);
+  const month = Number(ms);
+  const day = Number(ds);
+  if (!calendarDateValid(year, month, day)) return null;
+
+  // 只写日期：按当天 00:00:00 写入，新便签也保证精确到秒
+  if (hs === undefined) {
+    if (zulu || sign) return null;
+    const local = new Date(year, month - 1, day, 0, 0, 0);
+    return `${ys}-${ms}-${ds}T00:00:00${localOffset(local)}`;
+  }
+
+  const hour = Number(hs);
+  const minute = Number(mins);
+  const second = ss === undefined ? 0 : Number(ss);
+  if (hour > 23 || minute > 59 || second > 59) return null;
+
+  const dateTime = `${ys}-${ms}-${ds}T${pad(hour)}:${pad(minute)}:${pad(second)}`;
+
+  if (zulu) return `${dateTime}Z`;
+
+  if (sign) {
+    if (Number(tzH) > 23 || Number(tzM) > 59) return null;
+    return `${dateTime}${sign}${tzH}:${tzM}`;
+  }
+
+  const local = new Date(year, month - 1, day, hour, minute, second);
+  return `${dateTime}${localOffset(local)}`;
 }
 
 let parsed;
@@ -112,8 +157,10 @@ if (!title && !slugInput) {
 const slug = slugify(slugInput || title);
 
 if (!slug) {
-  fail('无法生成英文 slug。中文标题请手动提供 slug，或用 --slug 指定：\n' +
-    '  npm run newnote -- "中文标题" my-english-slug');
+  fail(
+    '无法生成英文 slug。中文标题请手动提供 slug，或用 --slug 指定：\n' +
+      '  npm run newnote -- "中文标题" my-english-slug'
+  );
 }
 
 if (slugInput && slug !== slugify(slugInput)) {
@@ -125,13 +172,19 @@ if (existsSync(dir)) {
   fail(`便签已存在: content/notes/${slug}/ （换个 slug，或直接往里写）`);
 }
 
-const date = values.date ?? localDate();
-if (!isValidDate(date)) {
-  fail(`日期格式错误: ${date}。请使用 YYYY-MM-DD，例如 2026-12-13。`);
+const dateInput = values.date ?? localDateTime();
+const date = normalizeDateInput(dateInput);
+if (!date) {
+  fail(
+    `日期时间格式错误: ${dateInput}。请使用 YYYY-MM-DD 或 YYYY-MM-DDTHH:mm:ss（可带 +08:00）。`
+  );
 }
 
 const tags = values.tags
-  ? values.tags.split(/[,，]/).map((tag) => tag.trim()).filter(Boolean)
+  ? values.tags
+      .split(/[,，]/)
+      .map((tag) => tag.trim())
+      .filter(Boolean)
   : ['日常'];
 
 if (tags.length === 0) {
@@ -157,7 +210,7 @@ const titleLine = title ? `title: ${JSON.stringify(title)}\n` : '';
 const tagsLine = `[${tags.map((tag) => JSON.stringify(tag)).join(', ')}]`;
 
 const frontmatter = `---
-date: ${date}
+date: ${JSON.stringify(date)}
 ${titleLine}tags: ${tagsLine}
 size: ${size}
 order: ${order}
@@ -170,8 +223,8 @@ mkdirSync(dir, { recursive: true });
 writeFileSync(file, `${frontmatter}\n`, 'utf8');
 
 console.log(`✓ 月便签已创建: ${relative(process.cwd(), file)}`);
-console.log(`  日期:   ${date}（归入 ${date.slice(0, 7)}）`);
-console.log(`  标题:   ${title || '未设置（只显示日期）'}`);
+console.log(`  时间:   ${date}（归入 ${date.slice(0, 7)}）`);
+console.log(`  标题:   ${title || '未设置（页面只显示日期时间）'}`);
 console.log(`  标签:   ${tags.join(', ')}`);
 console.log(`  尺寸:   ${size}${size === 'full' ? '（整行）' : '（半宽）'}`);
 console.log(`  状态:   draft: ${draft}${draft ? '（创建时加 --publish 可直接发布；已创建则手动改 false）' : ''}`);

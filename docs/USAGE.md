@@ -154,8 +154,8 @@ content/notes/
 
 ```markdown
 ---
-date: 2026-12-13
-title: 早晨          # 可省，不写就只显示日期
+date: "2026-12-13T08:30:15+08:00"
+title: 早晨          # 可省，不写就只显示日期时间
 tags: [日常, 摄影]   # 可省，默认 [日常]
 size: half           # half=半宽；full=整行，适合大图或多段文字
 order: 0             # 可省，同一天内的顺序，越小越靠前
@@ -165,8 +165,9 @@ draft: false
 今天把咖啡洒在键盘上了。![现场](./coffee.jpg)
 ```
 
-- 快速创建：`npm run newnote -- "早晨" 2026-12-13-coffee --tags 日常,摄影`；标题可省，用 `--slug` 指定文件夹名
-- 常用选项：`--date`、`--tags`、`--size full`/`--full`、`--publish`；默认 `draft: true`
+- 快速创建：`npm run newnote -- "早晨" 2026-12-13-coffee --tags 日常,摄影`；默认写入当前时间到秒，标题可省，用 `--slug` 指定文件夹名
+- 旧便签只写日期仍然兼容，会按日期显示；新便签显示到分秒
+- 常用选项：`--date`（支持 `YYYY-MM-DD` 或完整日期时间）、`--tags`、`--size full`/`--full`、`--publish`；默认 `draft: true`
 - `date` 决定便签归到哪个月，同月便签集中展示在 `/notes/YYYY-MM/`
 - `/notes/` 按月列出所有便签；首页固定显示当前月的入口
 - 桌面端两列自动排布，`size: full` 的便签跨整行；手机端单列
@@ -326,7 +327,7 @@ draft: false
 检查 `TWIKOO_ENVID` 是否已填、是否重新构建过；Twikoo 后端免费额度休眠时首次加载会慢几秒。
 
 **Q：构建报 frontmatter 错误？**
-报错信息会指出具体文件和字段，通常是 `date` 格式（要 `YYYY-MM-DD`）、必填字段缺失
+报错信息会指出具体文件和字段，通常是 `date` 格式（文章要 `YYYY-MM-DD`；便签可写 `YYYY-MM-DD` 或带秒的日期时间）、必填字段缺失
 或便签 `size` 不是 `half|full`。字段名拼错可能被静默忽略，请对照 [CONTENT.md](CONTENT.md)。
 
 **Q：GitHub Actions 构建失败提示 Node 版本？**

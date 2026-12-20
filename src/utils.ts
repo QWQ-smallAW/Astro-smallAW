@@ -13,6 +13,59 @@ export function formatDate(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
+/** 站内日期展示/归月统一按北京时间，避免 CI 在 UTC 下把凌晨便签分错月 */
+export const SITE_TIME_ZONE = 'Asia/Shanghai';
+
+const zonedDateFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: SITE_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+
+export interface ZonedDateParts {
+  year: string;
+  month: string;
+  day: string;
+  hour: string;
+  minute: string;
+  second: string;
+}
+
+export function getZonedDateParts(d: Date): ZonedDateParts {
+  const parts = Object.fromEntries(
+    zonedDateFormatter.formatToParts(d).map((part) => [part.type, part.value])
+  );
+  return {
+    year: parts.year,
+    month: parts.month,
+    day: parts.day,
+    hour: parts.hour,
+    minute: parts.minute,
+    second: parts.second,
+  };
+}
+
+function formatUtcDate(d: Date): string {
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+
+/** 老便签（只有日期）返回 YYYY-MM-DD；新便签返回 YYYY-MM-DD HH:mm:ss */
+export function formatNoteDate(d: Date, hasTime = false): string {
+  if (!hasTime) return formatUtcDate(d);
+  const p = getZonedDateParts(d);
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+}
+
+/** `<time datetime>` 属性值：老便签用日期，新便签用完整 ISO 时间 */
+export function noteDateAttr(d: Date, hasTime = false): string {
+  return hasTime ? d.toISOString() : formatUtcDate(d);
+}
+
 export function sortPosts(posts: CollectionEntry<'blog'>[]): CollectionEntry<'blog'>[] {
   return posts
     .filter((p) => !p.data.draft)

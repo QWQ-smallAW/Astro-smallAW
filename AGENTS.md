@@ -31,7 +31,7 @@
 | `npm run build` | `astro build && pagefind --site dist`，产物 `dist/` |
 | `npm run preview` | 预览构建产物；搜索可用 |
 | `npm run newpost -- "标题" [slug]` | 新建文章草稿；只支持文章 |
-| `npm run newnote -- "标题" [slug]` | 新建月便签；标题可省，支持日期/标签/尺寸/发布 |
+| `npm run newnote -- "标题" [slug]` | 新建月便签；默认当前时间到秒，标题可省，支持日期/标签/尺寸/发布 |
 | `npx astro check` | 可选类型检查；未安装 `@astrojs/check` 时不可直接使用 |
 
 没有测试、lint、typecheck 脚本。`astro build` **不会**执行 TypeScript 类型检查。
@@ -65,6 +65,7 @@
   必填缺失、类型错误、非法 enum 会让构建失败。
 - `draft: true` 不进入列表、标签页、RSS、静态路由；开发模式仍可预览。
 - 当前月便签按**构建时日期**计算；跨月需重新构建。
+- 便签归月/展示按 `Asia/Shanghai`；旧日期-only 便签兼容，新便签显示到秒。
 - `content/notes/` 为空时构建会提示 glob-loader warning，但构建成功。
 
 ### 搜索与评论

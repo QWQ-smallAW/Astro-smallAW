@@ -57,8 +57,8 @@ scripts/newpost.mjs       # 新建文章脚本
 ## 内容速览
 
 - 文章：`content/blog/<slug>/index.md`，URL 为 `/posts/<slug>/`。
-- 月便签：`content/notes/<slug>/index.md`，按 `date` 归月；
-  `/notes/` 看月份，`/notes/YYYY-MM/` 看当月块状排版。
+- 月便签：`content/notes/<slug>/index.md`，按 `date` 归月；新便签时间精确到秒，
+  旧便签只写日期仍兼容；`/notes/` 看月份，`/notes/YYYY-MM/` 看当月块状排版。
 - 图片放内容同文件夹，Markdown 用相对路径；构建时自动优化。
 - `draft: true` 构建时隐藏；标签自动聚合到 `/tags/`。
 - 月便签默认标签 `日常`，可用 `size: half|full` 控制半宽/整行。

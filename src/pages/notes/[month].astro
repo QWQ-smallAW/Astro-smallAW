@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Comments from '../../components/Comments.astro';
-import { formatDate, tagSlug, withBase } from '../../utils';
+import { formatNoteDate, noteDateAttr, tagSlug, withBase } from '../../utils';
 import { monthsWithCurrent } from '../../notes';
 
 export async function getStaticPaths() {
@@ -48,12 +48,12 @@ const rendered = await Promise.all(
         <article
           id={note.id}
           class:list={['note-card', 'reveal', note.data.size === 'full' && 'note-card--full']}
-          aria-label={note.data.title ?? `${formatDate(note.data.date)} 的便签`}
+          aria-label={note.data.title ?? `${formatNoteDate(note.data.date, note.data.hasTime)} 的便签`}
         >
           <header class="note-head">
             {note.data.title && <h2>{note.data.title}</h2>}
             <div class="note-meta">
-              <time datetime={formatDate(note.data.date)}>{formatDate(note.data.date)}</time>
+              <time datetime={noteDateAttr(note.data.date, note.data.hasTime)}>{formatNoteDate(note.data.date, note.data.hasTime)}</time>
               {note.data.tags.map((tag) => (
                 <a class="note-tag" href={withBase(`/tags/${tagSlug(tag)}/`)}>#{tag}</a>
               ))}

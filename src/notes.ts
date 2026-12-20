@@ -1,4 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
+import { getZonedDateParts } from './utils';
 
 export type NoteEntry = CollectionEntry<'notes'>;
 
@@ -12,11 +13,10 @@ export interface MonthGroup {
   tags: { name: string; count: number }[];
 }
 
-/** 日期所属月份（本地时区，与 formatDate 一致） */
+/** 日期所属月份（站内时区 Asia/Shanghai） */
 export function monthKey(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  return `${y}-${m}`;
+  const { year, month } = getZonedDateParts(date);
+  return `${year}-${month}`;
 }
 
 export function monthLabel(key: string): string {

@@ -76,7 +76,7 @@ content/notes/**/index.md
 
 - 路径：`content/notes/<slug>/index.md`
 - 月份：由 `date` 计算，不依赖文件夹名
-- `date: Date` 必填
+- `date: Date` 必填（schema 接受日期字符串或完整时间，转换后派生 `hasTime: boolean`）
 - `title?: string`
 - `tags: string[]`，默认 `['日常']`
 - `draft: boolean`，默认 `false`
@@ -86,8 +86,8 @@ content/notes/**/index.md
 ### 过滤与排序
 
 - `sortPosts()`：过滤 `draft`，按日期倒序。
-- `sortNotes()`：过滤 `draft`，按日期倒序；同日按 `order` 升序，再按 id。
-- `groupNotesByMonth()`：按 `YYYY-MM` 聚合，月份倒序；每月内复用 `sortNotes` 顺序。
+- `sortNotes()`：过滤 `draft`，按日期时间倒序；同一时间戳按 `order` 升序，再按 id。
+- `groupNotesByMonth()`：按 `Asia/Shanghai` 的 `YYYY-MM` 聚合，月份倒序；每月内复用 `sortNotes` 顺序。
 - `monthsWithCurrent()`：在已有月份基础上补当前月（即使当月为空）。
 
 ## 5. 布局
@@ -161,7 +161,10 @@ content/notes/**/index.md
 ### `src/utils.ts`
 
 - `withBase(path)`：拼接 `import.meta.env.BASE_URL`，子路径部署必需。
-- `formatDate(date)`：`YYYY-MM-DD`。
+- `formatDate(date)`：文章用 `YYYY-MM-DD`（本地日期）。
+- `SITE_TIME_ZONE` / `getZonedDateParts(date)`：便签归月与时间展示统一按 `Asia/Shanghai`。
+- `formatNoteDate(date, hasTime)`：旧便签显示 `YYYY-MM-DD`，新便签显示 `YYYY-MM-DD HH:mm:ss`。
+- `noteDateAttr(date, hasTime)`：`<time datetime>` 属性值。
 - `sortPosts(posts)`：过滤草稿 + 日期倒序。
 - `readingTime(text)`：中英混排估算。
 - `collectTags(entries)`：任意 `{ data: { tags } }` 的标签计数。
