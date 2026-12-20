@@ -37,7 +37,7 @@ content/notes/**/index.md
 2. 页面是纯静态 HTML；评论和搜索是客户端增强。
 3. `npm run dev` 不会生成 Pagefind 索引，所以搜索框在开发模式不可用。
 4. 新内容不需要注册路由：`getStaticPaths()` 从集合生成。
-5. 正文中的 `[[bilibili:...]]` 由 `src/plugins/bilibili-embed.mjs` 在构建期转为 16:9 iframe；文章与月便签共用同一 Markdown 管线。
+5. 正文中的 `[[bilibili:...]]` 由 `src/plugins/bilibili-embed.mjs` 在构建期转为 16:9 播放壳（封面 + 开关 + 点击播放），文章与月便签共用同一 Markdown 管线。
 
 ## 3. 路由表
 
@@ -97,7 +97,7 @@ content/notes/**/index.md
 - `<head>`：meta、favicon、RSS、标题、首帧主题脚本、`<ClientRouter />`。
 - 顶栏：logo、居中导航（首页/归档/便签/标签/关于）、搜索按钮、主题切换。
 - 首页通过 `slot name="banner"` 显示全宽刊头。双栏左侧为 sticky 作者栏（`Profile` + `slot name="sidebar"`），右侧为 `<slot />`。首页主栏先展示本月便签，再列出最新文章。
-- 全局挂载：`SearchModal`、`Lightbox`、`TerminalShell`、`Particles`、toast、`CodeCopy`。
+- 全局挂载：`SearchModal`、`Lightbox`、`TerminalShell`、`Particles`、toast、`CodeCopy`、`BiliEmbed`。
 - 页脚：版权、CC BY-SA 4.0、RSS、源码、萌 ICP 备。
 - 全局脚本：主题切换、滚动渐入、粉色风暴事件。
 
@@ -130,6 +130,7 @@ content/notes/**/index.md
 | `Comments.astro` | 文章/月便签评论区 | 惰性加载；版本锁 2.0.13；`<style>` 暂存/恢复；就绪后再标记 inited |
 | `Lightbox.astro` | 正文图片灯箱 | 事件委托；`astro:after-swap` 关闭 |
 | `CodeCopy.astro` | 代码块复制按钮 | 运行时包裹 `.code-wrap`；`astro:page-load` 增强 |
+| `BiliEmbed.astro` | B 站视频壳交互 | 事件委托；点击封面按弹幕/静音开关拼 URL 参数加载 iframe（默认静音） |
 | `Particles.astro` | 季节粒子 | 3–5 月樱花、11–1 月雪；尊重 reduced-motion |
 
 ## 7. 客户端脚本与 View Transitions
@@ -169,7 +170,8 @@ content/notes/**/index.md
 
 ### `src/plugins/bilibili-embed.mjs`
 
-- 在 Sätteri hast 阶段把正文文本节点里的 `[[bilibili:目标]]` 转为 `.bili-embed` 容器 + `player.bilibili.com` iframe。
+- mdast 阶段还原被 GFM 自动链接拆开的 `[[bilibili:https://...]]`；hast 阶段把 `[[bilibili:目标]]` 转为 `.bili-embed` 播放壳（封面、弹幕/静音开关、B 站链接）。
+- 点击播放后由 `BiliEmbed.astro` 按开关拼 `autoplay / muted / danmaku` 参数加载 `player.bilibili.com` iframe（默认 `muted=1`）。
 - 支持 `BV` 号（可带 `?p=N`）、`av` 号、完整 `bilibili.com/video/...` 链接；跳过 `code`/`pre`。
 - 解析失败保留原文并输出警告，不中断构建；样式在 `global.css` 的 `.bili-embed`。
 

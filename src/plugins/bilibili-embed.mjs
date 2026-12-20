@@ -1,4 +1,5 @@
-// 将 Markdown 正文中的 [[bilibili:目标]] 转为响应式 16:9 bilibili 播放器 iframe。
+// 将 Markdown 正文中的 [[bilibili:目标]] 转为响应式 16:9 bilibili 播放壳：
+// 点击封面后由 BiliEmbed.astro 按弹幕/静音开关加载播放器 iframe（默认静音）。
 // 支持：
 //   [[bilibili:BV1xx411c7mD]]
 //   [[bilibili:BV1xx411c7mD?p=2]]
@@ -78,37 +79,102 @@ export function parseBilibili(raw) {
   if (kind === 'bvid') params.set('bvid', id);
   else params.set('aid', id);
   params.set('page', String(page));
-  params.set('autoplay', '0');
 
+  const label = kind === 'bvid' ? id : `av${id}`;
   return {
     src: `https://player.bilibili.com/player.html?${params.toString()}`,
-    label: kind === 'bvid' ? id : `av${id}`,
+    watch: `https://www.bilibili.com/video/${label}${page > 1 ? `?p=${page}` : ''}`,
+    label,
     page,
   };
 }
 
+function el(tagName, properties, children = []) {
+  return { type: 'element', tagName, properties, children };
+}
+
+function text(value) {
+  return { type: 'text', value };
+}
+
 function embedElement(info) {
-  return {
-    type: 'element',
-    tagName: 'span',
-    properties: { className: ['bili-embed'] },
-    children: [
-      {
-        type: 'element',
-        tagName: 'iframe',
-        properties: {
-          src: info.src,
-          title: `bilibili 视频 ${info.label}${info.page > 1 ? ` 第 ${info.page} P` : ''}`,
-          loading: 'lazy',
-          allowFullScreen: true,
-          frameBorder: '0',
-          scrolling: 'no',
-          allow: 'autoplay; fullscreen; picture-in-picture',
-        },
-        children: [],
-      },
-    ],
-  };
+  const suffix = info.page > 1 ? ` · P${info.page}` : '';
+  const title = `bilibili 视频 ${info.label}${info.page > 1 ? ` 第 ${info.page} P` : ''}`;
+
+  return el(
+    'span',
+    {
+      className: ['bili-embed'],
+      'data-bili-embed': '',
+      'data-bili-src': info.src,
+      'data-bili-title': title,
+    },
+    [
+      el('span', { className: ['bili-stage'], 'data-bili-stage': '' }, [
+        el(
+          'button',
+          {
+            type: 'button',
+            className: ['bili-cover'],
+            'data-bili-play': '',
+          },
+          [
+            el('span', { className: ['bili-cover-tag'] }, [text('bilibili')]),
+            el('span', { className: ['bili-cover-meta'] }, [text(`${info.label}${suffix}`)]),
+            el('span', { className: ['bili-play'] }, [text('▶ 点击播放')]),
+            el('span', { className: ['bili-cover-hint'] }, [text('默认静音')]),
+          ]
+        ),
+        el('noscript', {}, [
+          el(
+            'a',
+            {
+              className: ['bili-noscript'],
+              href: info.watch,
+              target: '_blank',
+              rel: 'noopener',
+            },
+            [text('在 B 站观看视频')]
+          ),
+        ]),
+      ]),
+      el('span', { className: ['bili-bar'] }, [
+        el('span', { className: ['bili-pre'] }, [
+          el(
+            'button',
+            {
+              type: 'button',
+              className: ['bili-toggle'],
+              'data-bili-toggle': 'danmaku',
+              ariaPressed: 'true',
+            },
+            [text('弹幕：开')]
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: ['bili-toggle'],
+              'data-bili-toggle': 'muted',
+              ariaPressed: 'true',
+            },
+            [text('静音：开')]
+          ),
+        ]),
+        el('span', { className: ['bili-hint'] }, [text('音量 / 弹幕可在播放器内调节')]),
+        el(
+          'a',
+          {
+            className: ['bili-link'],
+            href: info.watch,
+            target: '_blank',
+            rel: 'noopener',
+          },
+          [text('B站打开 ↗')]
+        ),
+      ]),
+    ]
+  );
 }
 
 function isInSkippedElement(node, ctx) {

@@ -6,6 +6,7 @@ import Lightbox from '../components/Lightbox.astro';
 import TerminalShell from '../components/TerminalShell.astro';
 import Particles from '../components/Particles.astro';
 import CodeCopy from '../components/CodeCopy.astro';
+import BiliEmbed from '../components/BiliEmbed.astro';
 import Profile from '../components/Profile.astro';
 import { SITE } from '../site.config';
 import { withBase } from '../utils';
@@ -118,6 +119,7 @@ const isActive = (path: string) =>
     </footer>
 
     <CodeCopy />
+    <BiliEmbed />
 
     <script>
       // 主题切换（事件委托：View Transitions 换页后按钮被替换，监听必须挂在 document 上）

@@ -843,22 +843,142 @@ img {
 /* ---------- bilibili 视频嵌入 ---------- */
 
 .bili-embed {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-inset);
+  color: var(--fg);
+  font-family: var(--font-mono);
+}
+
+.bili-stage {
   position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
   background: #000;
 }
-.bili-embed iframe {
+.bili-stage iframe {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+.bili-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  border: 0;
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-inset));
+  color: var(--fg);
+  font-family: var(--font-mono);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease);
+}
+.bili-cover-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.bili-cover-meta {
+  font-size: 0.85rem;
+  color: var(--fg-muted);
+}
+.bili-play {
+  margin-top: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  color: var(--accent);
+  font-size: 0.82rem;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.bili-cover:hover .bili-play,
+.bili-cover:focus-visible .bili-play {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+.bili-cover-hint {
+  font-size: 0.68rem;
+  color: var(--fg-faint);
+}
+
+.bili-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 0.72rem;
+}
+.bili-pre {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.bili-toggle {
+  padding: 0.22rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg-inset);
+  color: var(--fg-muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
+}
+.bili-toggle:hover {
+  border-color: var(--accent-dim);
+  color: var(--accent);
+}
+.bili-toggle[aria-pressed='true'] {
+  border-color: var(--border-strong);
+  color: var(--fg);
+}
+.bili-hint {
+  display: none;
+  color: var(--fg-faint);
+}
+.bili-link {
+  margin-left: auto;
+  color: var(--fg-faint);
+  font-size: 0.72rem;
+}
+.bili-link:hover {
+  color: var(--accent);
+}
+.bili-noscript {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-inset);
+  color: var(--accent);
+}
+
+.bili-embed.is-playing .bili-pre {
+  display: none;
+}
+.bili-embed.is-playing .bili-hint {
+  display: inline;
 }
 
 /* ---------- 代码块复制按钮 ---------- */

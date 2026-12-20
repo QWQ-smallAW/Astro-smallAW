@@ -1,0 +1,79 @@
+---
+// B 站嵌入播放器壳：点击封面后按当前开关加载 iframe。
+// 跨域 iframe 无法从页面直接控制内部音量和弹幕：
+//   - 加载前由这里设置 autoplay / muted / danmaku URL 参数（默认静音）
+//   - 播放中的实时调节使用 B 站播放器自带控制条
+// 事件委托挂在 document 上，兼容 View Transitions 换页。
+---
+
+<script>
+  interface BiliState {
+    muted: boolean;
+    danmaku: boolean;
+  }
+
+  function getState(root: HTMLElement): BiliState {
+    return {
+      muted: root.dataset.biliMuted !== '0',
+      danmaku: root.dataset.biliDanmaku !== '0',
+    };
+  }
+
+  function setState(root: HTMLElement, state: BiliState) {
+    root.dataset.biliMuted = state.muted ? '1' : '0';
+    root.dataset.biliDanmaku = state.danmaku ? '1' : '0';
+    root.querySelectorAll<HTMLElement>('[data-bili-toggle]').forEach((btn) => {
+      const isMuted = btn.dataset.biliToggle === 'muted';
+      const on = isMuted ? state.muted : state.danmaku;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = `${isMuted ? '静音' : '弹幕'}：${on ? '开' : '关'}`;
+    });
+  }
+
+  function loadPlayer(root: HTMLElement) {
+    if (root.classList.contains('is-playing')) return;
+    const stage = root.querySelector<HTMLElement>('[data-bili-stage]');
+    const base = root.dataset.biliSrc;
+    if (!stage || !base) return;
+
+    const state = getState(root);
+    const url = new URL(base);
+    url.searchParams.set('autoplay', '1');
+    url.searchParams.set('muted', state.muted ? '1' : '0');
+    url.searchParams.set('danmaku', state.danmaku ? '1' : '0');
+
+    const iframe = document.createElement('iframe');
+    iframe.src = url.toString();
+    iframe.title = root.dataset.biliTitle || 'bilibili 视频';
+    iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.setAttribute('frameborder', '0');
+    iframe.setAttribute('scrolling', 'no');
+    stage.replaceChildren(iframe);
+    root.classList.add('is-playing');
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as Element | null;
+    if (!target) return;
+
+    const toggle = target.closest?.('[data-bili-toggle]') as HTMLElement | null;
+    if (toggle) {
+      const root = toggle.closest('[data-bili-embed]') as HTMLElement | null;
+      if (!root || root.classList.contains('is-playing')) return;
+      e.preventDefault();
+      const state = getState(root);
+      if (toggle.dataset.biliToggle === 'muted') state.muted = !state.muted;
+      else state.danmaku = !state.danmaku;
+      setState(root, state);
+      return;
+    }
+
+    const playBtn = target.closest?.('[data-bili-play]') as HTMLElement | null;
+    if (!playBtn) return;
+    const root = playBtn.closest('[data-bili-embed]') as HTMLElement | null;
+    if (!root) return;
+    e.preventDefault();
+    loadPlayer(root);
+  });
+</script>
